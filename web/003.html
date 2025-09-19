@@ -1,0 +1,2306 @@
+<!-- 第三版实现五国语言 -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>万象中国 - 讲好中国故事的AI赋能与生态传播平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        secondary: '#FF7D00',
+                        accent: '#36B37E',
+                        dark: '#172B4D',
+                        light: '#F5F7FA'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif', '"Noto Sans SC"', '"Noto Sans JP"', '"Noto Sans KR"'],
+                        display: ['"Noto Serif SC"', 'serif']
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .bg-gradient-primary {
+                background: linear-gradient(135deg, #165DFF 0%, #0E42D2 100%);
+            }
+            .card-hover {
+                transition: all 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-5px);
+            }
+            .scrollbar-hide::-webkit-scrollbar {
+                display: none;
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body class="font-sans bg-light text-dark antialiased">
+    <!-- 导航栏 -->
+    <header id="navbar" class="fixed w-full z-50 transition-all duration-300 bg-white/95 shadow-sm">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center">
+                    <a href="#" class="flex items-center space-x-2">
+                        <div class="bg-gradient-primary text-white p-2 rounded-lg">
+                            <i class="fa fa-globe text-xl"></i>
+                        </div>
+                        <span class="font-display font-bold text-xl md:text-2xl text-dark" data-i18n="brand">万象中国</span>
+                    </a>
+                </div>
+
+                <!-- 桌面导航 -->
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="#library" class="text-gray-600 hover:text-primary transition-colors font-medium" data-i18n="nav.library">素材库</a>
+                    <a href="#ai-tools" class="text-gray-600 hover:text-primary transition-colors font-medium" data-i18n="nav.aiTools">AI工具</a>
+                    <a href="#ecosystem" class="text-gray-600 hover:text-primary transition-colors font-medium" data-i18n="nav.ecosystem">生态体系</a>
+                    <a href="#community" class="text-gray-600 hover:text-primary transition-colors font-medium" data-i18n="nav.community">创作者社区</a>
+
+                    <!-- 语言选择器 -->
+                    <div class="relative group">
+                        <button class="flex items-center text-gray-600 hover:text-primary transition-colors">
+                            <i class="fa fa-language mr-2"></i>
+                            <span id="current-language">简体中文</span>
+                            <i class="fa fa-chevron-down ml-2 text-xs"></i>
+                        </button>
+                        <div class="absolute right-0 mt-2 w-40 bg-white rounded-md shadow-lg py-1 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                            <a href="#" class="language-option block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white" data-lang="zh">简体中文</a>
+                            <a href="#" class="language-option block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white" data-lang="en">English</a>
+                            <a href="#" class="language-option block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white" data-lang="ja">日本語</a>
+                            <a href="#" class="language-option block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white" data-lang="fr">Français</a>
+                            <a href="#" class="language-option block px-4 py-2 text-sm text-gray-700 hover:bg-primary hover:text-white" data-lang="es">Español</a>
+                        </div>
+                    </div>
+
+                    <a href="#" class="bg-primary hover:bg-primary/90 text-white px-5 py-2 rounded-full transition-all transform hover:scale-105 font-medium" data-i18n="nav.register">注册/登录</a>
+                </nav>
+
+                <!-- 移动端菜单按钮 -->
+                <button id="menu-toggle" class="md:hidden text-gray-600 text-2xl">
+                    <i class="fa fa-bars"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 移动端导航菜单 -->
+        <div id="mobile-menu" class="md:hidden bg-white shadow-lg absolute w-full left-0 top-full transform -translate-y-full opacity-0 invisible transition-all duration-300">
+            <div class="container mx-auto px-4 py-4 flex flex-col space-y-4">
+                <a href="#library" class="text-dark hover:text-primary transition-colors font-medium py-2" data-i18n="nav.library">素材库</a>
+                <a href="#ai-tools" class="text-dark hover:text-primary transition-colors font-medium py-2" data-i18n="nav.aiTools">AI工具</a>
+                <a href="#ecosystem" class="text-dark hover:text-primary transition-colors font-medium py-2" data-i18n="nav.ecosystem">生态体系</a>
+                <a href="#community" class="text-dark hover:text-primary transition-colors font-medium py-2" data-i18n="nav.community">创作者社区</a>
+
+                <div class="border-t border-gray-200 pt-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-600" data-i18n="language">语言：</span>
+                        <select id="mobile-language-select" class="bg-gray-100 border-0 rounded px-3 py-2 text-sm">
+                            <option value="zh" selected data-i18n="lang.zh">简体中文</option>
+                            <option value="en" data-i18n="lang.en">English</option>
+                            <option value="ja" data-i18n="lang.ja">日本語</option>
+                            <option value="fr" data-i18n="lang.fr">Français</option>
+                            <option value="es" data-i18n="lang.es">Español</option>
+                        </select>
+                    </div>
+                </div>
+
+                <a href="#" class="bg-primary hover:bg-primary/90 text-white px-5 py-3 rounded-full transition-all text-center font-medium" data-i18n="nav.register">注册/登录</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 英雄区域 -->
+    <section class="pt-32 pb-20 md:pt-40 md:pb-32 bg-gradient-to-br from-light to-blue-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div class="max-w-xl">
+                    <h1 class="font-display font-bold text-[clamp(2rem,5vw,3.5rem)] leading-tight text-dark mb-6">
+                        <span data-i18n="hero.title1">讲好中国故事</span><br>
+                        <span class="text-primary" data-i18n="hero.title2">AI赋能，全球传播</span>
+                    </h1>
+                    <p class="text-gray-600 text-lg mb-8" data-i18n="hero.desc">
+                        万象中国是一个AI驱动的共创式素材库与内容引擎，为创作者提供多元化素材与智能工具，让中国故事走向世界。
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <a href="#library" class="bg-primary hover:bg-primary/90 text-white px-8 py-4 rounded-full transition-all transform hover:scale-105 font-medium text-center text-lg" data-i18n="hero.explore">
+                            探索素材库
+                        </a>
+                        <a href="#ai-tools" class="bg-white hover:bg-gray-50 text-primary border border-primary px-8 py-4 rounded-full transition-all transform hover:scale-105 font-medium text-center text-lg" data-i18n="hero.experience">
+                            体验AI工具
+                        </a>
+                    </div>
+
+                    <!-- 数据统计 -->
+                    <div class="grid grid-cols-3 gap-4 mt-12">
+                        <div class="text-center">
+                            <div class="text-primary font-bold text-2xl md:text-3xl mb-1">10k+</div>
+                            <div class="text-gray-500 text-sm" data-i18n="stats.resources">素材资源</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-primary font-bold text-2xl md:text-3xl mb-1">5k+</div>
+                            <div class="text-gray-500 text-sm" data-i18n="stats.creators">创作者</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-primary font-bold text-2xl md:text-3xl mb-1">20+</div>
+                            <div class="text-gray-500 text-sm" data-i18n="stats.languages">支持语言</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <div class="relative z-10 rounded-2xl overflow-hidden shadow-2xl transform rotate-2 hover:rotate-0 transition-transform duration-500">
+                        <img src="https://picsum.photos/id/1035/800/600" alt="中国传统文化与现代科技融合" class="w-full h-auto">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end">
+                            <div class="p-6 text-white">
+                                <p class="font-medium" data-i18n="hero.imageDesc">AI生成的现代版《清明上河图》片段</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="absolute top-10 -right-5 w-64 h-64 bg-secondary/20 rounded-full filter blur-3xl -z-10"></div>
+                    <div class="absolute -bottom-5 -left-5 w-48 h-48 bg-primary/20 rounded-full filter blur-3xl -z-10"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 特色功能 -->
+    <section class="py-20 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="font-display font-bold text-[clamp(1.8rem,4vw,2.5rem)] text-dark mb-4" data-i18n="features.title">
+                    平台核心功能
+                </h2>
+                <p class="text-gray-600 text-lg" data-i18n="features.desc">
+                    从多元素材到AI赋能，从内容创作到全球传播，一站式解决方案
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- 功能1 -->
+                <div class="bg-light rounded-xl p-8 shadow-sm hover:shadow-md transition-shadow card-hover">
+                    <div class="w-14 h-14 bg-primary/10 rounded-lg flex items-center justify-center text-primary text-2xl mb-6">
+                        <i class="fa fa-cubes"></i>
+                    </div>
+                    <h3 class="font-bold text-xl mb-3" data-i18n="features.library.title">多元化素材库</h3>
+                    <p class="text-gray-600 mb-4" data-i18n="features.library.desc">
+                        提供高清图片、GIF动图、短视频、背景音乐等丰富素材，附带结构化叙事文本与多语言说明。
+                    </p>
+                    <a href="#library" class="text-primary hover:text-primary/80 font-medium flex items-center">
+                        <span data-i18n="features.library.link">浏览素材</span>
+                        <i class="fa fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+
+                <!-- 功能2 -->
+                <div class="bg-light rounded-xl p-8 shadow-sm hover:shadow-md transition-shadow card-hover">
+                    <div class="w-14 h-14 bg-secondary/10 rounded-lg flex items-center justify-center text-secondary text-2xl mb-6">
+                        <i class="fa fa-magic"></i>
+                    </div>
+                    <h3 class="font-bold text-xl mb-3" data-i18n="features.aiTools.title">AI智能工具</h3>
+                    <p class="text-gray-600 mb-4" data-i18n="features.aiTools.desc">
+                        内置DeepSeek大模型，提供智能生成、翻译、改写等功能，降低内容制作门槛。
+                    </p>
+                    <a href="#ai-tools" class="text-secondary hover:text-secondary/80 font-medium flex items-center">
+                        <span data-i18n="features.aiTools.link">体验工具</span>
+                        <i class="fa fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+
+                <!-- 功能3 -->
+                <div class="bg-light rounded-xl p-8 shadow-sm hover:shadow-md transition-shadow card-hover">
+                    <div class="w-14 h-14 bg-accent/10 rounded-lg flex items-center justify-center text-accent text-2xl mb-6">
+                        <i class="fa fa-users"></i>
+                    </div>
+                    <h3 class="font-bold text-xl mb-3" data-i18n="features.ecosystem.title">共创生态体系</h3>
+                    <p class="text-gray-600 mb-4" data-i18n="features.ecosystem.desc">
+                        创新积分体系激励优质内容创作与分享，形成"生成-共享-激励"的可持续生态。
+                    </p>
+                    <a href="#ecosystem" class="text-accent hover:text-accent/80 font-medium flex items-center">
+                        <span data-i18n="features.ecosystem.link">了解生态</span>
+                        <i class="fa fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 素材库 -->
+    <section id="library" class="py-20 bg-light">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="font-display font-bold text-[clamp(1.8rem,4vw,2.5rem)] text-dark mb-4" data-i18n="library.title">
+                    多元化素材库
+                </h2>
+                <p class="text-gray-600 text-lg" data-i18n="library.desc">
+                    丰富的中国文化素材，结构化呈现，多语言支持，满足各类创作需求
+                </p>
+            </div>
+
+            <!-- 素材分类 -->
+            <div class="flex overflow-x-auto scrollbar-hide pb-4 mb-10 gap-2 md:justify-center">
+                <button class="bg-primary text-white px-6 py-2 rounded-full whitespace-nowrap" data-i18n="library.categories.all">
+                    全部素材
+                </button>
+                <button class="bg-white hover:bg-gray-100 px-6 py-2 rounded-full whitespace-nowrap transition-colors" data-i18n="library.categories.history">
+                    历史故事
+                </button>
+                <button class="bg-white hover:bg-gray-100 px-6 py-2 rounded-full whitespace-nowrap transition-colors" data-i18n="library.categories.art">
+                    传统艺术
+                </button>
+                <button class="bg-white hover:bg-gray-100 px-6 py-2 rounded-full whitespace-nowrap transition-colors" data-i18n="library.categories.folk">
+                    民俗风情
+                </button>
+                <button class="bg-white hover:bg-gray-100 px-6 py-2 rounded-full whitespace-nowrap transition-colors" data-i18n="library.categories.nature">
+                    自然风光
+                </button>
+                <button class="bg-white hover:bg-gray-100 px-6 py-2 rounded-full whitespace-nowrap transition-colors" data-i18n="library.categories.modern">
+                    现代发展
+                </button>
+                <button class="bg-white hover:bg-gray-100 px-6 py-2 rounded-full whitespace-nowrap transition-colors" data-i18n="library.categories.music">
+                    音乐音效
+                </button>
+            </div>
+
+            <!-- 素材展示 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- 素材1 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all card-hover">
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="https://picsum.photos/id/1036/600/400" alt="故宫博物院建筑" class="w-full h-full object-cover">
+                        <div class="absolute top-3 right-3 bg-primary/90 text-white text-xs px-2 py-1 rounded" data-i18n="library.tags.historic">
+                            历史建筑
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="font-bold" data-i18n="library.items.forbiddenCity">故宫博物院</h3>
+                            <div class="flex items-center text-sm text-gray-500">
+                                <i class="fa fa-credit-card mr-1 text-accent"></i>
+                                <span data-i18n="library.points" data-i18n-params='{"points":10}'>10积分</span>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-4 line-clamp-2" data-i18n="library.descs.forbiddenCity">
+                            明清两代皇家宫殿，世界上现存规模最大、保存最为完整的木质结构古建筑之一。
+                        </p>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center text-sm text-gray-500">
+                                <i class="fa fa-download mr-1"></i>
+                                <span>2.5k</span>
+                            </div>
+                            <button class="bg-primary/10 hover:bg-primary/20 text-primary px-3 py-1 rounded-full text-sm transition-colors" data-i18n="library.download">
+                                下载
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 素材2 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all card-hover">
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="https://picsum.photos/id/1037/600/400" alt="春节传统习俗" class="w-full h-full object-cover">
+                        <div class="absolute top-3 right-3 bg-secondary/90 text-white text-xs px-2 py-1 rounded" data-i18n="library.tags.folk">
+                            民俗风情
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="font-bold" data-i18n="library.items.springFestival">春节传统</h3>
+                            <div class="flex items-center text-sm text-gray-500">
+                                <i class="fa fa-credit-card mr-1 text-accent"></i>
+                                <span data-i18n="library.points" data-i18n-params='{"points":8}'>8积分</span>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-4 line-clamp-2" data-i18n="library.descs.springFestival">
+                            包含贴春联、包饺子、放鞭炮等春节传统习俗的高清图片与短视频素材。
+                        </p>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center text-sm text-gray-500">
+                                <i class="fa fa-download mr-1"></i>
+                                <span>3.2k</span>
+                            </div>
+                            <button class="bg-primary/10 hover:bg-primary/20 text-primary px-3 py-1 rounded-full text-sm transition-colors" data-i18n="library.download">
+                                下载
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 素材3 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all card-hover">
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="https://picsum.photos/id/1038/600/400" alt="中国传统音乐演奏" class="w-full h-full object-cover">
+                        <div class="absolute top-3 right-3 bg-accent/90 text-white text-xs px-2 py-1 rounded" data-i18n="library.tags.music">
+                            音乐音效
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="font-bold" data-i18n="library.items.guzheng">古筝名曲</h3>
+                            <div class="flex items-center text-sm text-gray-500">
+                                <i class="fa fa-credit-card mr-1 text-accent"></i>
+                                <span data-i18n="library.points" data-i18n-params='{"points":15}'>15积分</span>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-4 line-clamp-2" data-i18n="library.descs.guzheng">
+                            十首经典古筝名曲完整版，包括《高山流水》《渔舟唱晚》等，无损音质。
+                        </p>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center text-sm text-gray-500">
+                                <i class="fa fa-download mr-1"></i>
+                                <span>1.8k</span>
+                            </div>
+                            <button class="bg-primary/10 hover:bg-primary/20 text-primary px-3 py-1 rounded-full text-sm transition-colors" data-i18n="library.download">
+                                下载
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 素材4 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all card-hover">
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="https://picsum.photos/id/1039/600/400" alt="中国现代城市风光" class="w-full h-full object-cover">
+                        <div class="absolute top-3 right-3 bg-primary/90 text-white text-xs px-2 py-1 rounded" data-i18n="library.tags.modern">
+                            现代发展
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="font-bold" data-i18n="library.items.smartCity">智慧城市</h3>
+                            <div class="flex items-center text-sm text-gray-500">
+                                <i class="fa fa-credit-card mr-1 text-accent"></i>
+                                <span data-i18n="library.points" data-i18n-params='{"points":12}'>12积分</span>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-4 line-clamp-2" data-i18n="library.descs.smartCity">
+                            展示中国智慧城市建设成果的图片与视频素材，包括5G、物联网应用等。
+                        </p>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center text-sm text-gray-500">
+                                <i class="fa fa-download mr-1"></i>
+                                <span>1.2k</span>
+                            </div>
+                            <button class="bg-primary/10 hover:bg-primary/20 text-primary px-3 py-1 rounded-full text-sm transition-colors" data-i18n="library.download">
+                                下载
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 上传素材按钮 -->
+            <div class="text-center mt-12">
+                <a href="#" class="inline-flex items-center justify-center bg-white border-2 border-primary text-primary hover:bg-primary hover:text-white transition-colors px-8 py-3 rounded-full font-medium">
+                    <i class="fa fa-upload mr-2"></i>
+                    <span data-i18n="library.upload">上传素材赚取积分</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI工具区域 -->
+    <section id="ai-tools" class="py-20 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="font-display font-bold text-[clamp(1.8rem,4vw,2.5rem)] text-dark mb-4" data-i18n="aiTools.title">
+                    AI智能创作工具
+                </h2>
+                <p class="text-gray-600 text-lg" data-i18n="aiTools.desc">
+                    内置DeepSeek大模型，助力中国故事的创作、翻译与传播
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <!-- AI功能介绍 -->
+                <div>
+                    <div class="space-y-8">
+                        <div class="flex gap-4">
+                            <div class="bg-primary/10 p-3 rounded-lg text-primary flex-shrink-0">
+                                <i class="fa fa-comments text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-xl mb-2" data-i18n="aiTools.features.qa.title">智能问答助手</h3>
+                                <p class="text-gray-600" data-i18n="aiTools.features.qa.desc">
+                                    基于DeepSeek大模型，解答关于中国文化、历史、习俗的各类问题，为创作提供灵感与知识支持。
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-4">
+                            <div class="bg-primary/10 p-3 rounded-lg text-primary flex-shrink-0">
+                                <i class="fa fa-language text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-xl mb-2" data-i18n="aiTools.features.translation.title">多语言翻译</h3>
+                                <p class="text-gray-600" data-i18n="aiTools.features.translation.desc">
+                                    精准翻译各类素材与创作内容，支持20+种语言，保留文化特色与内涵，消除跨文化传播障碍。
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-4">
+                            <div class="bg-primary/10 p-3 rounded-lg text-primary flex-shrink-0">
+                                <i class="fa fa-pencil text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-xl mb-2" data-i18n="aiTools.features.generation.title">内容生成与改写</h3>
+                                <p class="text-gray-600" data-i18n="aiTools.features.generation.desc">
+                                    根据主题生成全新内容，或对现有素材进行风格改写，适应不同传播场景与受众群体。
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-4">
+                            <div class="bg-primary/10 p-3 rounded-lg text-primary flex-shrink-0">
+                                <i class="fa fa-picture-o text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-xl mb-2" data-i18n="aiTools.features.image.title">智能图像生成</h3>
+                                <p class="text-gray-600" data-i18n="aiTools.features.image.desc">
+                                    根据文本描述生成符合中国文化特色的图像素材，支持多种艺术风格，满足多样化创作需求。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI问答窗口 -->
+                <div class="bg-light rounded-2xl shadow-lg overflow-hidden border border-gray-100">
+                    <div class="bg-primary text-white px-6 py-4">
+                        <h3 class="font-bold text-xl flex items-center">
+                            <i class="fa fa-robot mr-3"></i>
+                            <span data-i18n="aiTools.chat.title">万象AI助手</span>
+                        </h3>
+                        <p class="text-white/80 text-sm mt-1" data-i18n="aiTools.chat.subtitle">基于DeepSeek大模型，为您解答中国文化相关问题</p>
+                    </div>
+
+                    <div class="p-5 h-[500px] flex flex-col">
+                        <!-- 对话区域 -->
+                        <div class="flex-grow overflow-y-auto mb-5 space-y-4" id="chat-messages">
+                            <!-- 系统消息 -->
+                            <div class="flex">
+                                <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white flex-shrink-0 mr-3">
+                                    <i class="fa fa-robot"></i>
+                                </div>
+                                <div class="bg-white rounded-lg rounded-tl-none px-4 py-3 shadow-sm max-w-[80%]">
+                                    <p class="text-gray-800" data-i18n="aiTools.chat.greeting">您好！我是万象AI助手，基于DeepSeek大模型开发。我可以为您提供中国文化相关的信息，帮助您创作和传播中国故事。请问有什么可以帮助您的吗？</p>
+                                </div>
+                            </div>
+
+                            <!-- 用户消息示例 -->
+                            <div class="flex justify-end">
+                                <div class="bg-primary text-white rounded-lg rounded-tr-none px-4 py-3 shadow-sm max-w-[80%]">
+                                    <p data-i18n="aiTools.chat.userQuestion">你能介绍一下端午节的由来吗？</p>
+                                </div>
+                                <div class="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center text-gray-600 flex-shrink-0 ml-3">
+                                    <i class="fa fa-user"></i>
+                                </div>
+                            </div>
+
+                            <!-- AI回复示例 -->
+                            <div class="flex">
+                                <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white flex-shrink-0 mr-3">
+                                    <i class="fa fa-robot"></i>
+                                </div>
+                                <div class="bg-white rounded-lg rounded-tl-none px-4 py-3 shadow-sm max-w-[80%]">
+                                    <p class="text-gray-800" data-i18n="aiTools.chat.answer1">端午节是中国传统节日，每年农历五月初五庆祝。其起源与纪念爱国诗人屈原有关。传说屈原投江后，百姓们划船打捞，并向江中投掷粽子以防鱼虾伤害他的身体。这一习俗逐渐演变为今天的赛龙舟和吃粽子等传统。</p>
+                                    <p class="text-gray-800 mt-2" data-i18n="aiTools.chat.answer2">端午节还有挂艾草、菖蒲，喝雄黄酒等习俗，被认为有驱邪避灾的寓意。2009年，端午节被列入世界非物质文化遗产名录。</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 输入区域 -->
+                        <div class="relative">
+                            <textarea id="user-input" placeholder="请输入您的问题或需求..." class="w-full border border-gray-300 rounded-full px-5 py-3 pr-16 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary resize-none" data-i18n-placeholder="aiTools.chat.placeholder"></textarea>
+                            <button id="send-message" class="absolute right-2 bottom-2 bg-primary hover:bg-primary/90 text-white rounded-full w-10 h-10 flex items-center justify-center transition-colors">
+                                <i class="fa fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 生态体系 -->
+    <section id="ecosystem" class="py-20 bg-gradient-to-br from-primary/5 to-secondary/5">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="font-display font-bold text-[clamp(1.8rem,4vw,2.5rem)] text-dark mb-4" data-i18n="ecosystem.title">
+                    共创共享生态体系
+                </h2>
+                <p class="text-gray-600 text-lg" data-i18n="ecosystem.desc">
+                    创新积分机制，激发社群活力，形成内容不断自我丰富的良性循环
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center mb-16">
+                <div>
+                    <h3 class="font-bold text-2xl mb-6" data-i18n="ecosystem.earnPoints">积分获取方式</h3>
+                    <div class="space-y-6">
+                        <div class="bg-white p-6 rounded-xl shadow-sm">
+                            <div class="flex items-start gap-4">
+                                <div class="w-10 h-10 bg-accent/10 rounded-full flex items-center justify-center text-accent flex-shrink-0 mt-1">
+                                    <i class="fa fa-upload"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-lg mb-2" data-i18n="ecosystem.ways.upload.title">上传优质素材</h4>
+                                    <p class="text-gray-600" data-i18n="ecosystem.ways.upload.desc">
+                                        上传原创或获得授权的中国文化相关素材，经审核通过后可获得5-50积分，优质素材可获得额外奖励。
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-xl shadow-sm">
+                            <div class="flex items-start gap-4">
+                                <div class="w-10 h-10 bg-accent/10 rounded-full flex items-center justify-center text-accent flex-shrink-0 mt-1">
+                                    <i class="fa fa-user-plus"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-lg mb-2" data-i18n="ecosystem.ways.invite.title">邀请新成员</h4>
+                                    <p class="text-gray-600" data-i18n="ecosystem.ways.invite.desc">
+                                        邀请新用户注册并完成新手任务，可获得20积分/人，被邀请人也可获得10积分奖励。
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-xl shadow-sm">
+                            <div class="flex items-start gap-4">
+                                <div class="w-10 h-10 bg-accent/10 rounded-full flex items-center justify-center text-accent flex-shrink-0 mt-1">
+                                    <i class="fa fa-trophy"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-lg mb-2" data-i18n="ecosystem.ways.contest.title">参与创作活动</h4>
+                                    <p class="text-gray-600" data-i18n="ecosystem.ways.contest.desc">
+                                        参与平台定期举办的创作比赛与主题活动，优秀作品可获得100-1000积分奖励及实物奖品。
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-2xl mb-6" data-i18n="ecosystem.usePoints">积分使用方式</h3>
+                    <div class="space-y-6">
+                        <div class="bg-white p-6 rounded-xl shadow-sm">
+                            <div class="flex items-start gap-4">
+                                <div class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center text-primary flex-shrink-0 mt-1">
+                                    <i class="fa fa-download"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-lg mb-2" data-i18n="ecosystem.uses.download.title">下载高清素材</h4>
+                                    <p class="text-gray-600" data-i18n="ecosystem.uses.download.desc">
+                                        消耗相应积分下载平台上的高清素材源文件，用于个人或商业创作项目，积分根据素材质量而定。
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-xl shadow-sm">
+                            <div class="flex items-start gap-4">
+                                <div class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center text-primary flex-shrink-0 mt-1">
+                                    <i class="fa fa-magic"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-lg mb-2" data-i18n="ecosystem.uses.ai.title">使用高级AI功能</h4>
+                                    <p class="text-gray-600" data-i18n="ecosystem.uses.ai.desc">
+                                        消耗积分使用高级AI生成与处理功能，如高清图像生成、长文本翻译与创作等专业服务。
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-xl shadow-sm">
+                            <div class="flex items-start gap-4">
+                                <div class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center text-primary flex-shrink-0 mt-1">
+                                    <i class="fa fa-gift"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-lg mb-2" data-i18n="ecosystem.uses.redeem.title">兑换实物礼品</h4>
+                                    <p class="text-gray-600" data-i18n="ecosystem.uses.redeem.desc">
+                                        积分可兑换精选文创产品、文化书籍等实物礼品，或参与抽奖活动赢取文化体验机会。
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 生态循环图示 -->
+            <div class="bg-white rounded-2xl p-8 shadow-sm">
+                <h3 class="font-bold text-2xl mb-8 text-center" data-i18n="ecosystem.cycle.title">内容生态循环</h3>
+                <div class="relative">
+                    <div class="hidden md:block absolute top-1/2 left-0 right-0 h-1 bg-gray-200 -translate-y-1/2 z-0"></div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 relative z-10">
+                        <!-- 生成 -->
+                        <div class="bg-light rounded-xl p-6 text-center">
+                            <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center text-primary text-2xl mx-auto mb-4">
+                                <i class="fa fa-lightbulb-o"></i>
+                            </div>
+                            <h4 class="font-bold text-xl mb-3" data-i18n="ecosystem.cycle.generate">内容生成</h4>
+                            <p class="text-gray-600" data-i18n="ecosystem.cycle.generateDesc">
+                                用户原创与AI辅助生成相结合，产出高质量中国文化内容与素材
+                            </p>
+                        </div>
+
+                        <!-- 共享 -->
+                        <div class="bg-light rounded-xl p-6 text-center">
+                            <div class="w-16 h-16 bg-secondary/10 rounded-full flex items-center justify-center text-secondary text-2xl mx-auto mb-4">
+                                <i class="fa fa-share-alt"></i>
+                            </div>
+                            <h4 class="font-bold text-xl mb-3" data-i18n="ecosystem.cycle.share">开放共享</h4>
+                            <p class="text-gray-600" data-i18n="ecosystem.cycle.shareDesc">
+                                素材与内容在平台内开放共享，通过积分机制平衡贡献与获取
+                            </p>
+                        </div>
+
+                        <!-- 激励 -->
+                        <div class="bg-light rounded-xl p-6 text-center">
+                            <div class="w-16 h-16 bg-accent/10 rounded-full flex items-center justify-center text-accent text-2xl mx-auto mb-4">
+                                <i class="fa fa-fire"></i>
+                            </div>
+                            <h4 class="font-bold text-xl mb-3" data-i18n="ecosystem.cycle.incentivize">激励创新</h4>
+                            <p class="text-gray-600" data-i18n="ecosystem.cycle.incentivizeDesc">
+                                优质贡献获得积分奖励，激发更多创作与分享，形成良性循环
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 社区展示 -->
+    <section id="community" class="py-20 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="font-display font-bold text-[clamp(1.8rem,4vw,2.5rem)] text-dark mb-4" data-i18n="community.title">
+                    创作者社区
+                </h2>
+                <p class="text-gray-600 text-lg" data-i18n="community.desc">
+                    来自全球的创作者在这里分享灵感，共同传播中国故事
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+                <!-- 创作者1 -->
+                <div class="bg-light rounded-xl p-6 text-center card-hover">
+                    <img src="https://picsum.photos/id/1012/200/200" alt="张明 - 插画师" class="w-24 h-24 rounded-full mx-auto mb-4 object-cover border-4 border-white shadow-sm">
+                    <h3 class="font-bold text-xl mb-1">张明</h3>
+                    <p class="text-gray-500 mb-3" data-i18n="community.members.zhangMing.title">插画师 | 北京</p>
+                    <p class="text-gray-600 mb-4" data-i18n="community.members.zhangMing.desc">
+                        专注于将传统中国绘画风格与现代插画结合，已上传24组原创素材。
+                    </p>
+                    <div class="flex justify-center space-x-2 mb-4">
+                        <span class="bg-primary/10 text-primary text-xs px-2 py-1 rounded-full" data-i18n="community.tags.traditionalArt">传统绘画</span>
+                        <span class="bg-primary/10 text-primary text-xs px-2 py-1 rounded-full" data-i18n="community.tags.illustration">插画</span>
+                        <span class="bg-primary/10 text-primary text-xs px-2 py-1 rounded-full" data-i18n="community.tags.mythology">神话故事</span>
+                    </div>
+                    <div class="flex justify-center items-center text-sm text-gray-500">
+                        <span class="flex items-center mr-4"><i class="fa fa-download mr-1 text-accent"></i> 3.2k</span>
+                        <span class="flex items-center"><i class="fa fa-star mr-1 text-accent"></i> 4.9</span>
+                    </div>
+                </div>
+
+                <!-- 创作者2 -->
+                <div class="bg-light rounded-xl p-6 text-center card-hover">
+                    <img src="https://picsum.photos/id/1000/200/200" alt="Sarah Johnson - 内容创作者" class="w-24 h-24 rounded-full mx-auto mb-4 object-cover border-4 border-white shadow-sm">
+                    <h3 class="font-bold text-xl mb-1">Sarah Johnson</h3>
+                    <p class="text-gray-500 mb-3" data-i18n="community.members.sarah.title">内容创作者 | 伦敦</p>
+                    <p class="text-gray-600 mb-4" data-i18n="community.members.sarah.desc">
+                        在华留学生，致力于向西方观众介绍中国传统文化，已发布18篇深度文章。
+                    </p>
+                    <div class="flex justify-center space-x-2 mb-4">
+                        <span class="bg-primary/10 text-primary text-xs px-2 py-1 rounded-full" data-i18n="community.tags.culture">文化解读</span>
+                        <span class="bg-primary/10 text-primary text-xs px-2 py-1 rounded-full" data-i18n="community.tags.english">英文内容</span>
+                        <span class="bg-primary/10 text-primary text-xs px-2 py-1 rounded-full" data-i18n="community.tags.folk">民俗</span>
+                    </div>
+                    <div class="flex justify-center items-center text-sm text-gray-500">
+                        <span class="flex items-center mr-4"><i class="fa fa-download mr-1 text-accent"></i> 1.8k</span>
+                        <span class="flex items-center"><i class="fa fa-star mr-1 text-accent"></i> 4.7</span>
+                    </div>
+                </div>
+
+                <!-- 创作者3 -->
+                <div class="bg-light rounded-xl p-6 text-center card-hover">
+                    <img src="https://picsum.photos/id/1074/200/200" alt="山田健太 - 视频博主" class="w-24 h-24 rounded-full mx-auto mb-4 object-cover border-4 border-white shadow-sm">
+                    <h3 class="font-bold text-xl mb-1">山田健太</h3>
+                    <p class="text-gray-500 mb-3" data-i18n="community.members.yamada.title">视频博主 | 东京</p>
+                    <p class="text-gray-600 mb-4" data-i18n="community.members.yamada.desc">
+                        专注中日文化对比内容创作，擅长用视频形式展现中国文化魅力，已上传32个视频素材。
+                    </p>
+                    <div class="flex justify-center space-x-2 mb-4">
+                        <span class="bg-primary/10 text-primary text-xs px-2 py-1 rounded-full" data-i18n="community.tags.video">视频</span>
+                        <span class="bg-primary/10 text-primary text-xs px-2 py-1 rounded-full" data-i18n="community.tags.comparison">文化对比</span>
+                        <span class="bg-primary/10 text-primary text-xs px-2 py-1 rounded-full" data-i18n="community.tags.travel">旅行</span>
+                    </div>
+                    <div class="flex justify-center items-center text-sm text-gray-500">
+                        <span class="flex items-center mr-4"><i class="fa fa-download mr-1 text-accent"></i> 5.6k</span>
+                        <span class="flex items-center"><i class="fa fa-star mr-1 text-accent"></i> 4.8</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 优秀作品展示 -->
+            <div class="mb-16">
+                <h3 class="font-bold text-2xl mb-8 text-center" data-i18n="community.works">社区优秀作品</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all card-hover">
+                        <img src="https://picsum.photos/id/1040/600/400" alt="《山海经》现代插画集" class="w-full h-48 object-cover">
+                        <div class="p-5">
+                            <h4 class="font-bold text-lg mb-2" data-i18n="community.works.shanhaijing.title">《山海经》现代插画集</h4>
+                            <p class="text-gray-600 text-sm mb-3" data-i18n="community.works.shanhaijing.desc">
+                                基于中国古代奇书《山海经》创作的现代风格插画，重新诠释神话生物。
+                            </p>
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-center">
+                                    <img src="https://picsum.photos/id/1012/100/100" alt="张明的头像" class="w-8 h-8 rounded-full mr-2">
+                                    <span class="text-sm text-gray-600">张明</span>
+                                </div>
+                                <span class="text-accent text-sm font-medium" data-i18n="community.downloads" data-i18n-params='{"count":245}'>245 下载</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all card-hover">
+                        <img src="https://picsum.photos/id/1041/600/400" alt="中国传统节日英文指南" class="w-full h-48 object-cover">
+                        <div class="p-5">
+                            <h4 class="font-bold text-lg mb-2" data-i18n="community.works.festivals.title">中国传统节日英文指南</h4>
+                            <p class="text-gray-600 text-sm mb-3" data-i18n="community.works.festivals.desc">
+                                面向国际受众的中国传统节日介绍，包含高清图片与文化背景解读。
+                            </p>
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-center">
+                                    <img src="https://picsum.photos/id/1000/100/100" alt="Sarah Johnson的头像" class="w-8 h-8 rounded-full mr-2">
+                                    <span class="text-sm text-gray-600">Sarah Johnson</span>
+                                </div>
+                                <span class="text-accent text-sm font-medium" data-i18n="community.downloads" data-i18n-params='{"count":189}'>189 下载</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all card-hover">
+                        <img src="https://picsum.photos/id/1042/600/400" alt="中日茶道对比视频" class="w-full h-48 object-cover">
+                        <div class="p-5">
+                            <h4 class="font-bold text-lg mb-2" data-i18n="community.works.tea.title">中日茶道对比视频</h4>
+                            <p class="text-gray-600 text-sm mb-3" data-i18n="community.works.tea.desc">
+                                深入解析中国茶艺与日本茶道的异同，包含实地拍摄与演示。
+                            </p>
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-center">
+                                    <img src="https://picsum.photos/id/1074/100/100" alt="山田健太的头像" class="w-8 h-8 rounded-full mr-2">
+                                    <span class="text-sm text-gray-600">山田健太</span>
+                                </div>
+                                <span class="text-accent text-sm font-medium" data-i18n="community.downloads" data-i18n-params='{"count":320}'>320 下载</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <a href="#" class="inline-flex items-center justify-center bg-primary hover:bg-primary/90 text-white transition-colors px-8 py-4 rounded-full font-medium text-lg transform hover:scale-105 transition-transform">
+                    <span data-i18n="community.join">加入创作者社区</span>
+                    <i class="fa fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 加入我们 -->
+    <section class="py-20 bg-gradient-primary text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-4xl mx-auto text-center">
+                <h2 class="font-display font-bold text-[clamp(1.8rem,4vw,2.5rem)] mb-6" data-i18n="joinUs.title">
+                    加入万象中国，一起讲好中国故事
+                </h2>
+                <p class="text-white/90 text-lg mb-10 max-w-2xl mx-auto" data-i18n="joinUs.desc">
+                    无论您是创作者、研究者还是文化爱好者，都能在万象中国找到属于自己的位置，
+                    用创意和技术让中国故事焕发新的生命力，走向世界。
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="#" class="bg-white text-primary hover:bg-gray-100 px-8 py-4 rounded-full transition-all transform hover:scale-105 font-bold text-lg" data-i18n="joinUs.register">
+                        立即注册
+                    </a>
+                    <a href="#" class="bg-transparent border-2 border-white text-white hover:bg-white/10 px-8 py-4 rounded-full transition-all transform hover:scale-105 font-bold text-lg" data-i18n="joinUs.learnMore">
+                        了解更多
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-white pt-16 pb-8">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-16">
+                <div>
+                    <div class="flex items-center space-x-2 mb-6">
+                        <div class="bg-primary text-white p-2 rounded-lg">
+                            <i class="fa fa-globe text-xl"></i>
+                        </div>
+                        <span class="font-display font-bold text-2xl" data-i18n="brand">万象中国</span>
+                    </div>
+                    <p class="text-gray-400 mb-6" data-i18n="footer.desc">
+                        讲好中国故事的AI赋能与生态传播平台，让中国文化走向世界。
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors text-xl">
+                            <i class="fa fa-weibo"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors text-xl">
+                            <i class="fa fa-wechat"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors text-xl">
+                            <i class="fa fa-twitter"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors text-xl">
+                            <i class="fa fa-instagram"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors text-xl">
+                            <i class="fa fa-youtube-play"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-lg mb-6" data-i18n="footer.services">平台服务</h3>
+                    <ul class="space-y-3">
+                        <li><a href="#library" class="text-gray-400 hover:text-white transition-colors" data-i18n="nav.library">素材库</a></li>
+                        <li><a href="#ai-tools" class="text-gray-400 hover:text-white transition-colors" data-i18n="nav.aiTools">AI工具</a></li>
+                        <li><a href="#ecosystem" class="text-gray-400 hover:text-white transition-colors" data-i18n="nav.ecosystem">生态体系</a></li>
+                        <li><a href="#community" class="text-gray-400 hover:text-white transition-colors" data-i18n="nav.community">创作者社区</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors" data-i18n="footer.culturalEvents">文化活动</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-lg mb-6" data-i18n="footer.about">关于我们</h3>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors" data-i18n="footer.intro">平台介绍</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors" data-i18n="footer.team">团队成员</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors" data-i18n="footer.partners">合作伙伴</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors" data-i18n="footer.contact">联系我们</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors" data-i18n="footer.careers">加入我们</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-lg mb-6" data-i18n="footer.help">帮助中心</h3>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors" data-i18n="footer.guide">新手指南</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors" data-i18n="footer.pointRules">积分规则</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors" data-i18n="footer.copyright">版权说明</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors" data-i18n="footer.faq">常见问题</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors" data-i18n="footer.agreement">用户协议</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-800 pt-8">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <p class="text-gray-500 text-sm mb-4 md:mb-0" data-i18n="footer.copyrightNotice">
+                        © 2023 万象中国. 保留所有权利.
+                    </p>
+                    <div class="flex space-x-6">
+                        <a href="#" class="text-gray-500 hover:text-gray-300 text-sm" data-i18n="footer.privacy">隐私政策</a>
+                        <a href="#" class="text-gray-500 hover:text-gray-300 text-sm" data-i18n="footer.terms">用户协议</a>
+                        <a href="#" class="text-gray-500 hover:text-gray-300 text-sm" data-i18n="footer.copyrightStatement">版权声明</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // 语言数据 - 五种语言对照
+        const translations = {
+            zh: {
+                brand: "万象中国",
+                language: "语言：",
+                lang: {
+                    zh: "简体中文",
+                    en: "English",
+                    ja: "日本語",
+                    fr: "Français",
+                    es: "Español"
+                },
+                nav: {
+                    library: "素材库",
+                    aiTools: "AI工具",
+                    ecosystem: "生态体系",
+                    community: "创作者社区",
+                    register: "注册/登录"
+                },
+                hero: {
+                    title1: "讲好中国故事",
+                    title2: "AI赋能，全球传播",
+                    desc: "万象中国是一个AI驱动的共创式素材库与内容引擎，为创作者提供多元化素材与智能工具，让中国故事走向世界。",
+                    explore: "探索素材库",
+                    experience: "体验AI工具",
+                    imageDesc: "AI生成的现代版《清明上河图》片段"
+                },
+                stats: {
+                    resources: "素材资源",
+                    creators: "创作者",
+                    languages: "支持语言"
+                },
+                features: {
+                    title: "平台核心功能",
+                    desc: "从多元素材到AI赋能，从内容创作到全球传播，一站式解决方案",
+                    library: {
+                        title: "多元化素材库",
+                        desc: "提供高清图片、GIF动图、短视频、背景音乐等丰富素材，附带结构化叙事文本与多语言说明。",
+                        link: "浏览素材"
+                    },
+                    aiTools: {
+                        title: "AI智能工具",
+                        desc: "内置DeepSeek大模型，提供智能生成、翻译、改写等功能，降低内容制作门槛。",
+                        link: "体验工具"
+                    },
+                    ecosystem: {
+                        title: "共创生态体系",
+                        desc: "创新积分体系激励优质内容创作与分享，形成\"生成-共享-激励\"的可持续生态。",
+                        link: "了解生态"
+                    }
+                },
+                library: {
+                    title: "多元化素材库",
+                    desc: "丰富的中国文化素材，结构化呈现，多语言支持，满足各类创作需求",
+                    categories: {
+                        all: "全部素材",
+                        history: "历史故事",
+                        art: "传统艺术",
+                        folk: "民俗风情",
+                        nature: "自然风光",
+                        modern: "现代发展",
+                        music: "音乐音效"
+                    },
+                    tags: {
+                        historic: "历史建筑",
+                        folk: "民俗风情",
+                        music: "音乐音效",
+                        modern: "现代发展"
+                    },
+                    items: {
+                        forbiddenCity: "故宫博物院",
+                        springFestival: "春节传统",
+                        guzheng: "古筝名曲",
+                        smartCity: "智慧城市"
+                    },
+                    descs: {
+                        forbiddenCity: "明清两代皇家宫殿，世界上现存规模最大、保存最为完整的木质结构古建筑之一。",
+                        springFestival: "包含贴春联、包饺子、放鞭炮等春节传统习俗的高清图片与短视频素材。",
+                        guzheng: "十首经典古筝名曲完整版，包括《高山流水》《渔舟唱晚》等，无损音质。",
+                        smartCity: "展示中国智慧城市建设成果的图片与视频素材，包括5G、物联网应用等。"
+                    },
+                    points: "{{points}}积分",
+                    download: "下载",
+                    upload: "上传素材赚取积分"
+                },
+                aiTools: {
+                    title: "AI智能创作工具",
+                    desc: "内置DeepSeek大模型，助力中国故事的创作、翻译与传播",
+                    features: {
+                        qa: {
+                            title: "智能问答助手",
+                            desc: "基于DeepSeek大模型，解答关于中国文化、历史、习俗的各类问题，为创作提供灵感与知识支持。"
+                        },
+                        translation: {
+                            title: "多语言翻译",
+                            desc: "精准翻译各类素材与创作内容，支持20+种语言，保留文化特色与内涵，消除跨文化传播障碍。"
+                        },
+                        generation: {
+                            title: "内容生成与改写",
+                            desc: "根据主题生成全新内容，或对现有素材进行风格改写，适应不同传播场景与受众群体。"
+                        },
+                        image: {
+                            title: "智能图像生成",
+                            desc: "根据文本描述生成符合中国文化特色的图像素材，支持多种艺术风格，满足多样化创作需求。"
+                        }
+                    },
+                    chat: {
+                        title: "万象AI助手",
+                        subtitle: "基于DeepSeek大模型，为您解答中国文化相关问题",
+                        greeting: "您好！我是万象AI助手，基于DeepSeek大模型开发。我可以为您提供中国文化相关的信息，帮助您创作和传播中国故事。请问有什么可以帮助您的吗？",
+                        userQuestion: "你能介绍一下端午节的由来吗？",
+                        answer1: "端午节是中国传统节日，每年农历五月初五庆祝。其起源与纪念爱国诗人屈原有关。传说屈原投江后，百姓们划船打捞，并向江中投掷粽子以防鱼虾伤害他的身体。这一习俗逐渐演变为今天的赛龙舟和吃粽子等传统。",
+                        answer2: "端午节还有挂艾草、菖蒲，喝雄黄酒等习俗，被认为有驱邪避灾的寓意。2009年，端午节被列入世界非物质文化遗产名录。",
+                        placeholder: "请输入您的问题或需求..."
+                    }
+                },
+                ecosystem: {
+                    title: "共创共享生态体系",
+                    desc: "创新积分机制，激发社群活力，形成内容不断自我丰富的良性循环",
+                    earnPoints: "积分获取方式",
+                    usePoints: "积分使用方式",
+                    ways: {
+                        upload: {
+                            title: "上传优质素材",
+                            desc: "上传原创或获得授权的中国文化相关素材，经审核通过后可获得5-50积分，优质素材可获得额外奖励。"
+                        },
+                        invite: {
+                            title: "邀请新成员",
+                            desc: "邀请新用户注册并完成新手任务，可获得20积分/人，被邀请人也可获得10积分奖励。"
+                        },
+                        contest: {
+                            title: "参与创作活动",
+                            desc: "参与平台定期举办的创作比赛与主题活动，优秀作品可获得100-1000积分奖励及实物奖品。"
+                        }
+                    },
+                    uses: {
+                        download: {
+                            title: "下载高清素材",
+                            desc: "消耗相应积分下载平台上的高清素材源文件，用于个人或商业创作项目，积分根据素材质量而定。"
+                        },
+                        ai: {
+                            title: "使用高级AI功能",
+                            desc: "消耗积分使用高级AI生成与处理功能，如高清图像生成、长文本翻译与创作等专业服务。"
+                        },
+                        redeem: {
+                            title: "兑换实物礼品",
+                            desc: "积分可兑换精选文创产品、文化书籍等实物礼品，或参与抽奖活动赢取文化体验机会。"
+                        }
+                    },
+                    cycle: {
+                        title: "内容生态循环",
+                        generate: "内容生成",
+                        generateDesc: "用户原创与AI辅助生成相结合，产出高质量中国文化内容与素材",
+                        share: "开放共享",
+                        shareDesc: "素材与内容在平台内开放共享，通过积分机制平衡贡献与获取",
+                        incentivize: "激励创新",
+                        incentivizeDesc: "优质贡献获得积分奖励，激发更多创作与分享，形成良性循环"
+                    }
+                },
+                community: {
+                    title: "创作者社区",
+                    desc: "来自全球的创作者在这里分享灵感，共同传播中国故事",
+                    members: {
+                        zhangMing: {
+                            title: "插画师 | 北京",
+                            desc: "专注于将传统中国绘画风格与现代插画结合，已上传24组原创素材。"
+                        },
+                        sarah: {
+                            title: "内容创作者 | 伦敦",
+                            desc: "在华留学生，致力于向西方观众介绍中国传统文化，已发布18篇深度文章。"
+                        },
+                        yamada: {
+                            title: "视频博主 | 东京",
+                            desc: "专注中日文化对比内容创作，擅长用视频形式展现中国文化魅力，已上传32个视频素材。"
+                        }
+                    },
+                    tags: {
+                        traditionalArt: "传统绘画",
+                        illustration: "插画",
+                        mythology: "神话故事",
+                        culture: "文化解读",
+                        english: "英文内容",
+                        folk: "民俗",
+                        video: "视频",
+                        comparison: "文化对比",
+                        travel: "旅行"
+                    },
+                    works: "社区优秀作品",
+                    works: {
+                        shanhaijing: {
+                            title: "《山海经》现代插画集",
+                            desc: "基于中国古代奇书《山海经》创作的现代风格插画，重新诠释神话生物。"
+                        },
+                        festivals: {
+                            title: "中国传统节日英文指南",
+                            desc: "面向国际受众的中国传统节日介绍，包含高清图片与文化背景解读。"
+                        },
+                        tea: {
+                            title: "中日茶道对比视频",
+                            desc: "深入解析中国茶艺与日本茶道的异同，包含实地拍摄与演示。"
+                        }
+                    },
+                    downloads: "{{count}} 下载",
+                    join: "加入创作者社区"
+                },
+                joinUs: {
+                    title: "加入万象中国，一起讲好中国故事",
+                    desc: "无论您是创作者、研究者还是文化爱好者，都能在万象中国找到属于自己的位置，用创意和技术让中国故事焕发新的生命力，走向世界。",
+                    register: "立即注册",
+                    learnMore: "了解更多"
+                },
+                footer: {
+                    desc: "讲好中国故事的AI赋能与生态传播平台，让中国文化走向世界。",
+                    services: "平台服务",
+                    culturalEvents: "文化活动",
+                    about: "关于我们",
+                    intro: "平台介绍",
+                    team: "团队成员",
+                    partners: "合作伙伴",
+                    contact: "联系我们",
+                    careers: "加入我们",
+                    help: "帮助中心",
+                    guide: "新手指南",
+                    pointRules: "积分规则",
+                    copyright: "版权说明",
+                    faq: "常见问题",
+                    agreement: "用户协议",
+                    copyrightNotice: "© 2023 万象中国. 保留所有权利.",
+                    privacy: "隐私政策",
+                    terms: "用户协议",
+                    copyrightStatement: "版权声明"
+                }
+            },
+            en: {
+                brand: "Wanxiang China",
+                language: "Language:",
+                lang: {
+                    zh: "简体中文",
+                    en: "English",
+                    ja: "日本語",
+                    fr: "Français",
+                    es: "Español"
+                },
+                nav: {
+                    library: "Resource Library",
+                    aiTools: "AI Tools",
+                    ecosystem: "Ecosystem",
+                    community: "Creator Community",
+                    register: "Sign Up/Log In"
+                },
+                hero: {
+                    title1: "Telling China's Stories Well",
+                    title2: "AI Empowerment, Global Communication",
+                    desc: "Wanxiang China is an AI-driven collaborative content library and engine, providing creators with diverse materials and intelligent tools to help Chinese stories reach the world.",
+                    explore: "Explore Library",
+                    experience: "Experience AI Tools",
+                    imageDesc: "AI-generated modern version of 'Along the River During Qingming Festival'"
+                },
+                stats: {
+                    resources: "Resources",
+                    creators: "Creators",
+                    languages: "Supported Languages"
+                },
+                features: {
+                    title: "Core Platform Features",
+                    desc: "From diverse materials to AI empowerment, from content creation to global dissemination, a one-stop solution",
+                    library: {
+                        title: "Diversified Resource Library",
+                        desc: "Provides high-definition images, GIFs, videos, background music and other rich materials, with structured narrative texts and multilingual descriptions.",
+                        link: "Browse Resources"
+                    },
+                    aiTools: {
+                        title: "AI Intelligent Tools",
+                        desc: "Built-in DeepSeek large model, providing intelligent generation, translation, rewriting and other functions to lower the threshold of content creation.",
+                        link: "Experience Tools"
+                    },
+                    ecosystem: {
+                        title: "Collaborative Ecosystem",
+                        desc: "Innovative points system encourages high-quality content creation and sharing, forming a sustainable 'generate-share-incentivize' ecology.",
+                        link: "Learn About Ecosystem"
+                    }
+                },
+                library: {
+                    title: "Diversified Resource Library",
+                    desc: "Rich Chinese cultural materials, structured presentation, multilingual support, meeting various creative needs",
+                    categories: {
+                        all: "All Resources",
+                        history: "Historical Stories",
+                        art: "Traditional Arts",
+                        folk: "Folk Customs",
+                        nature: "Natural Scenery",
+                        modern: "Modern Development",
+                        music: "Music & Sound Effects"
+                    },
+                    tags: {
+                        historic: "Historic Architecture",
+                        folk: "Folk Customs",
+                        music: "Music & Sound",
+                        modern: "Modern Development"
+                    },
+                    items: {
+                        forbiddenCity: "Forbidden City",
+                        springFestival: "Spring Festival Traditions",
+                        guzheng: "Guzheng Masterpieces",
+                        smartCity: "Smart Cities"
+                    },
+                    descs: {
+                        forbiddenCity: "Imperial palace of the Ming and Qing dynasties, one of the largest and best-preserved wooden structures in the world.",
+                        springFestival: "High-definition images and video materials of Spring Festival traditions including couplet pasting, dumpling making, and firecrackers.",
+                        guzheng: "Complete collection of ten classic Guzheng pieces, including 'High Mountains and Flowing Water' and 'Fisherman's Song at Dusk', in lossless quality.",
+                        smartCity: "Images and videos showcasing China's smart city achievements, including 5G and IoT applications."
+                    },
+                    points: "{{points}} points",
+                    download: "Download",
+                    upload: "Upload materials to earn points"
+                },
+                aiTools: {
+                    title: "AI Intelligent Creation Tools",
+                    desc: "Built-in DeepSeek large model to assist in creating, translating and disseminating Chinese stories",
+                    features: {
+                        qa: {
+                            title: "Intelligent Q&A Assistant",
+                            desc: "Based on the DeepSeek large model, it answers various questions about Chinese culture, history, and customs, providing inspiration and knowledge support for creation."
+                        },
+                        translation: {
+                            title: "Multilingual Translation",
+                            desc: "Accurately translates various materials and created content, supporting over 20 languages while preserving cultural characteristics and connotations, eliminating cross-cultural communication barriers."
+                        },
+                        generation: {
+                            title: "Content Generation & Rewriting",
+                            desc: "Generates new content based on themes or rewrites existing materials in different styles to adapt to various communication scenarios and audiences."
+                        },
+                        image: {
+                            title: "Intelligent Image Generation",
+                            desc: "Generates image materials with Chinese cultural characteristics based on text descriptions, supporting multiple artistic styles to meet diverse creative needs."
+                        }
+                    },
+                    chat: {
+                        title: "Wanxiang AI Assistant",
+                        subtitle: "Based on DeepSeek large model, answering questions about Chinese culture",
+                        greeting: "Hello! I'm Wanxiang AI Assistant, developed based on the DeepSeek large model. I can provide you with information about Chinese culture and help you create and spread Chinese stories. How can I assist you today?",
+                        userQuestion: "Can you tell me about the origin of the Dragon Boat Festival?",
+                        answer1: "The Dragon Boat Festival is a traditional Chinese festival celebrated on the 5th day of the 5th lunar month. It is associated with commemorating the patriotic poet Qu Yuan. Legend has it that after Qu Yuan drowned himself in a river, people rowed boats to search for him and threw zongzi (rice dumplings) into the water to prevent fish from harming his body. This custom gradually evolved into today's dragon boat races and zongzi eating traditions.",
+                        answer2: "The Dragon Boat Festival also includes customs such as hanging mugwort and calamus, and drinking realgar wine, which are believed to ward off evil spirits and disasters. In 2009, the Dragon Boat Festival was inscribed on the UNESCO Representative List of the Intangible Cultural Heritage of Humanity.",
+                        placeholder: "Please enter your question or request..."
+                    }
+                },
+                ecosystem: {
+                    title: "Collaborative Sharing Ecosystem",
+                    desc: "Innovative points mechanism stimulates community vitality, forming a virtuous cycle of continuously enriching content",
+                    earnPoints: "Ways to Earn Points",
+                    usePoints: "Ways to Use Points",
+                    ways: {
+                        upload: {
+                            title: "Upload High-Quality Materials",
+                            desc: "Upload original or authorized Chinese cultural materials. After review, you can earn 5-50 points. High-quality materials can receive additional rewards."
+                        },
+                        invite: {
+                            title: "Invite New Members",
+                            desc: "Invite new users to register and complete new user tasks to earn 20 points per person. Invited users also receive 10 points as a reward."
+                        },
+                        contest: {
+                            title: "Participate in Creation Activities",
+                            desc: "Participate in regular creation competitions and theme activities on the platform. Excellent works can receive 100-1000 points and physical prizes."
+                        }
+                    },
+                    uses: {
+                        download: {
+                            title: "Download HD Materials",
+                            desc: "Consume corresponding points to download high-definition source files from the platform for personal or commercial creative projects. Points vary based on material quality."
+                        },
+                        ai: {
+                            title: "Use Advanced AI Features",
+                            desc: "Consume points to use advanced AI generation and processing functions, such as high-definition image generation, long text translation and creation, and other professional services."
+                        },
+                        redeem: {
+                            title: "Redeem Physical Gifts",
+                            desc: "Points can be redeemed for selected cultural and creative products, cultural books and other physical gifts, or participate in lottery activities to win cultural experience opportunities."
+                        }
+                    },
+                    cycle: {
+                        title: "Content Ecological Cycle",
+                        generate: "Content Generation",
+                        generateDesc: "Combining user original creation with AI-assisted generation to produce high-quality Chinese cultural content and materials",
+                        share: "Open Sharing",
+                        shareDesc: "Materials and content are openly shared within the platform, balancing contribution and acquisition through the points mechanism",
+                        incentivize: "Incentivize Innovation",
+                        incentivizeDesc: "High-quality contributions receive point rewards, stimulating more creation and sharing, forming a virtuous cycle"
+                    }
+                },
+                community: {
+                    title: "Creator Community",
+                    desc: "Creators from around the world share inspiration here to jointly spread Chinese stories",
+                    members: {
+                        zhangMing: {
+                            title: "Illustrator | Beijing",
+                            desc: "Focuses on combining traditional Chinese painting styles with modern illustration, has uploaded 24 sets of original materials."
+                        },
+                        sarah: {
+                            title: "Content Creator | London",
+                            desc: "International student in China, dedicated to introducing traditional Chinese culture to Western audiences, has published 18 in-depth articles."
+                        },
+                        yamada: {
+                            title: "Video Blogger | Tokyo",
+                            desc: "Focuses on Sino-Japanese cultural comparison content, specializes in showcasing Chinese cultural charm through video, has uploaded 32 video materials."
+                        }
+                    },
+                    tags: {
+                        traditionalArt: "Traditional Painting",
+                        illustration: "Illustration",
+                        mythology: "Mythological Stories",
+                        culture: "Cultural Interpretation",
+                        english: "English Content",
+                        folk: "Folk Customs",
+                        video: "Video",
+                        comparison: "Cultural Comparison",
+                        travel: "Travel"
+                    },
+                    works: "Outstanding Community Works",
+                    works: {
+                        shanhaijing: {
+                            title: "Modern Illustrations of 'Classic of Mountains and Seas'",
+                            desc: "Modern-style illustrations based on ancient Chinese classic 'Classic of Mountains and Seas', reinterpreting mythical creatures."
+                        },
+                        festivals: {
+                            title: "English Guide to Chinese Traditional Festivals",
+                            desc: "Introduction to Chinese traditional festivals for international audiences, including high-definition images and cultural background explanations."
+                        },
+                        tea: {
+                            title: "Sino-Japanese Tea Ceremony Comparison Video",
+                            desc: "In-depth analysis of similarities and differences between Chinese tea art and Japanese tea ceremony, including on-site shooting and demonstrations."
+                        }
+                    },
+                    downloads: "{{count}} downloads",
+                    join: "Join Creator Community"
+                },
+                joinUs: {
+                    title: "Join Wanxiang China, Together Tell China's Stories Well",
+                    desc: "Whether you are a creator, researcher, or cultural enthusiast, you can find your place in Wanxiang China, using creativity and technology to revitalize Chinese stories and take them to the world.",
+                    register: "Register Now",
+                    learnMore: "Learn More"
+                },
+                footer: {
+                    desc: "An AI-empowered ecological communication platform for telling China's stories well, bringing Chinese culture to the world.",
+                    services: "Platform Services",
+                    culturalEvents: "Cultural Events",
+                    about: "About Us",
+                    intro: "Platform Introduction",
+                    team: "Team Members",
+                    partners: "Partners",
+                    contact: "Contact Us",
+                    careers: "Join Us",
+                    help: "Help Center",
+                    guide: "Beginner's Guide",
+                    pointRules: "Points Rules",
+                    copyright: "Copyright Notice",
+                    faq: "Frequently Asked Questions",
+                    agreement: "User Agreement",
+                    copyrightNotice: "© 2023 Wanxiang China. All rights reserved.",
+                    privacy: "Privacy Policy",
+                    terms: "User Agreement",
+                    copyrightStatement: "Copyright Statement"
+                }
+            },
+            ja: {
+                brand: "万翔中国",
+                language: "言語：",
+                lang: {
+                    zh: "简体中文",
+                    en: "English",
+                    ja: "日本語",
+                    fr: "フランス語",
+                    es: "スペイン語"
+                },
+                nav: {
+                    library: "素材ライブラリ",
+                    aiTools: "AIツール",
+                    ecosystem: "エコシステム",
+                    community: "クリエイターコミュニティ",
+                    register: "登録/ログイン"
+                },
+                hero: {
+                    title1: "中国の物語をうまく伝える",
+                    title2: "AIを活用し、世界中に伝播",
+                    desc: "万翔中国はAI駆動型の共创式素材ライブラリとコンテンツエンジンで、クリエイターに多様な素材とインテリジェントツールを提供し、中国の物語を世界に広めます。",
+                    explore: "素材ライブラリを探る",
+                    experience: "AIツールを体験",
+                    imageDesc: "AI生成の現代版「清明上河図」フラグメント"
+                },
+                stats: {
+                    resources: "素材リソース",
+                    creators: "クリエイター",
+                    languages: "対応言語"
+                },
+                features: {
+                    title: "プラットフォームのコア機能",
+                    desc: "多様な素材からAI赋能まで、コンテンツ作成からグローバル伝播まで、ワンストップソリューション",
+                    library: {
+                        title: "多様化素材ライブラリ",
+                        desc: "高品質画像、GIFアニメーション、ショートビデオ、背景音楽など豊富な素材を提供し、構造化された叙事テキストと多言語の説明を添付しています。",
+                        link: "素材を閲覧"
+                    },
+                    aiTools: {
+                        title: "AIインテリジェントツール",
+                        desc: "DeepSeek大規模モデルを内蔵し、インテリジェント生成、翻訳、書き換えなどの機能を提供し、コンテンツ制作の敷居を下げます。",
+                        link: "ツールを体験"
+                    },
+                    ecosystem: {
+                        title: "共创エコシステム",
+                        desc: "革新的なポイントシステムが高品質コンテンツの作成と共有を激励し、「生成-共有-激励」の持続可能な生態系を形成します。",
+                        link: "エコシステムを了解"
+                    }
+                },
+                library: {
+                    title: "多様化素材ライブラリ",
+                    desc: "豊富な中国文化素材、構造化された呈示、多言語サポート、各種創作ニーズに応える",
+                    categories: {
+                        all: "すべての素材",
+                        history: "歴史物語",
+                        art: "伝統芸術",
+                        folk: "民俗風情",
+                        nature: "自然風景",
+                        modern: "現代発展",
+                        music: "音楽音響"
+                    },
+                    tags: {
+                        historic: "歴史建築",
+                        folk: "民俗風情",
+                        music: "音楽音響",
+                        modern: "現代発展"
+                    },
+                    items: {
+                        forbiddenCity: "故宮博物院",
+                        springFestival: "春節伝統",
+                        guzheng: "古箏名曲",
+                        smartCity: "スマートシティ"
+                    },
+                    descs: {
+                        forbiddenCity: "明・清時代の宮殿で、世界で现存する規模が最大で、最も完全に保存された木造建築の一つです。",
+                        springFestival: "春聯を張る、餃子を作る、爆竹を鳴らすなどの春節の伝統習慣の高品質画像とショートビデオ素材を含みます。",
+                        guzheng: "「高山流水」「漁舟唱晚」などを含む10曲の古典的な古箏名曲の完全版、ロスレス音質です。",
+                        smartCity: "中国のスマートシティ建設の成果を展示する画像とビデオ素材で、5G、IoTアプリケーションなどを含みます。"
+                    },
+                    points: "{{points}}ポイント",
+                    download: "ダウンロード",
+                    upload: "素材をアップロードしてポイントを獲得"
+                },
+                aiTools: {
+                    title: "AIインテリジェント創作ツール",
+                    desc: "DeepSeek大規模モデルを内蔵し、中国の物語の創作、翻訳と伝播を支援",
+                    features: {
+                        qa: {
+                            title: "インテリジェントQ&Aアシスタント",
+                            desc: "DeepSeek大規模モデルに基づき、中国文化、歴史、習慣に関する各種の質問に答え、創作のためのインスピレーションと知識支援を提供します。"
+                        },
+                        translation: {
+                            title: "多言語翻訳",
+                            desc: "各種素材と創作コンテンツを正確に翻訳し、20以上の言語をサポートし、文化的特色と内涵を保持し、異文化伝播の障壁を解消します。"
+                        },
+                        generation: {
+                            title: "コンテンツ生成と書き換え",
+                            desc: "テーマに基づいて新しいコンテンツを生成したり、既存の素材をスタイルを変えて書き換えたりして、さまざまな伝播シーンと対象者に適応させます。"
+                        },
+                        image: {
+                            title: "インテリジェント画像生成",
+                            desc: "テキストの説明に基づいて中国文化の特色を備えた画像素材を生成し、多種の芸術スタイルをサポートし、多様な創作ニーズを満たします。"
+                        }
+                    },
+                    chat: {
+                        title: "万翔AIアシスタント",
+                        subtitle: "DeepSeek大規模モデルに基づき、中国文化に関する質問に答えます",
+                        greeting: "こんにちは！私は万翔AIアシスタントで、DeepSeek大規模モデルに基づいて開発されました。中国文化に関する情報を提供し、中国の物語を創作し伝播するのを助けることができます。何かお手伝いできることはありますか？",
+                        userQuestion: "端午節の由来について紹介していただけますか？",
+                        answer1: "端午節は中国の伝統的な祝日で、毎年旧暦5月5日に祝われます。その起源は愛国詩人の屈原を記念することに関連しています。伝説によると、屈原が川に身を投げた後、人々は舟で捜しに行き、魚やエビが彼の体を傷つけないように粽を川に投げ込みました。この習慣は次第に今日のドラゴンボートレースや粽を食べるなどの伝統に発展しました。",
+                        answer2: "端午節には、艾草や菖蒲を掛けたり、雄黄酒を飲んだりする習慣もあり、魔除けや災害を避ける意味があるとされています。2009年、端午節は世界無形文化遺産に登録されました。",
+                        placeholder: "質問やニーズを入力してください..."
+                    }
+                },
+                ecosystem: {
+                    title: "共创共有エコシステム",
+                    desc: "革新的なポイントメカニズムによりコミュニティの活力を引き出し、コンテンツが不断に自ら豊かになる良性循環を形成",
+                    earnPoints: "ポイント獲得方法",
+                    usePoints: "ポイント使用方法",
+                    ways: {
+                        upload: {
+                            title: "高品質素材をアップロード",
+                            desc: "オリジナルまたは授権を得た中国文化関連の素材をアップロードし、審査を通過すると5-50ポイントを獲得できます。高品質素材は追加報酬を受けることができます。"
+                        },
+                        invite: {
+                            title: "新規メンバーを招待",
+                            desc: "新規ユーザーを招待して初心者タスクを完了させると、1人あたり20ポイントを獲得できます。被招待者も10ポイントの報酬を受け取ることができます。"
+                        },
+                        contest: {
+                            title: "創作活動に参加",
+                            desc: "プラットフォームが定期的に開催する創作コンテストとテーマ活動に参加し、優れた作品は100-1000ポイントの報酬と实物賞品を獲得できます。"
+                        }
+                    },
+                    uses: {
+                        download: {
+                            title: "高品質素材をダウンロード",
+                            desc: "対応するポイントを消費してプラットフォーム上の高品質素材のソースファイルをダウンロードし、個人または商業的な創作プロジェクトに使用できます。ポイントは素材の品質に応じて異なります。"
+                        },
+                        ai: {
+                            title: "高級AI機能を使用",
+                            desc: "ポイントを消費して高級AI生成と処理機能を使用し、高品質画像生成、長い文章の翻訳と創作などの専門サービスを利用できます。"
+                        },
+                        redeem: {
+                            title: "实物プレゼントを交換",
+                            desc: "ポイントは選り抜きの文創製品、文化書籍などの实物プレゼントと交換したり、抽選活動に参加して文化体験の機会を獲得したりすることができます。"
+                        }
+                    },
+                    cycle: {
+                        title: "コンテンツ生態循環",
+                        generate: "コンテンツ生成",
+                        generateDesc: "ユーザーのオリジナル創作とAI補助生成を組み合わせて、高品質の中国文化コンテンツと素材を生み出す",
+                        share: "オープン共有",
+                        shareDesc: "素材とコンテンツをプラットフォーム内でオープンに共有し、ポイントメカニズムを通じて貢献と獲得のバランスを取る",
+                        incentivize: "イノベーションを激励",
+                        incentivizeDesc: "優れた貢献にはポイント報酬が与えられ、さらなる創作と共有を促し、良性循環を形成する"
+                    }
+                },
+                community: {
+                    title: "クリエイターコミュニティ",
+                    desc: "世界中のクリエイターがここでインスピレーションを共有し、共に中国の物語を伝播する",
+                    members: {
+                        zhangMing: {
+                            title: "イラストレーター | 北京",
+                            desc: "伝統的な中国絵画スタイルと現代的なイラストレーションを結合することに専念し、24セットのオリジナル素材をアップロードしています。"
+                        },
+                        sarah: {
+                            title: "コンテンツクリエイター | ロンドン",
+                            desc: "中国在住の留学生で、西洋の視聴者に中国の伝統文化を紹介することに尽力し、18編の深度記事を発表しています。"
+                        },
+                        yamada: {
+                            title: "動画ブロガー | 東京",
+                            desc: "中日文化対比コンテンツの創作に専念し、動画形式で中国文化の魅力を表現するのが得意で、32本の動画素材をアップロードしています。"
+                        }
+                    },
+                    tags: {
+                        traditionalArt: "伝統絵画",
+                        illustration: "イラストレーション",
+                        mythology: "神話物語",
+                        culture: "文化解釈",
+                        english: "英語コンテンツ",
+                        folk: "民俗",
+                        video: "動画",
+                        comparison: "文化対比",
+                        travel: "旅行"
+                    },
+                    works: "コミュニティ優秀作品",
+                    works: {
+                        shanhaijing: {
+                            title: "『山海経』現代イラスト集",
+                            desc: "中国の古代奇書『山海経』に基づいて創作された現代風イラストで、神話の生物を再解釈しています。"
+                        },
+                        festivals: {
+                            title: "中国伝統祝日英語ガイド",
+                            desc: "国際的な視聴者を対象とした中国の伝統祝日の紹介で、高品質画像と文化的背景の解説を含みます。"
+                        },
+                        tea: {
+                            title: "中日茶道対比動画",
+                            desc: "中国の茶芸と日本の茶道の異同を詳細に解析し、現地での撮影とデモンストレーションを含みます。"
+                        }
+                    },
+                    downloads: "{{count}} ダウンロード",
+                    join: "クリエイターコミュニティに参加"
+                },
+                joinUs: {
+                    title: "万翔中国に加入し、共に中国の物語をうまく伝えましょう",
+                    desc: "あなたがクリエイターであれ、研究者であれ、文化愛好家であれ、万翔中国では自分の位置を見つけることができ、創造性と技術を使って中国の物語に新たな生命力を与え、世界に広めることができます。",
+                    register: "すぐに登録",
+                    learnMore: "詳細を了解"
+                },
+                footer: {
+                    desc: "中国の物語をうまく伝えるためのAI赋能とエコ伝播プラットフォームで、中国文化を世界に広めます。",
+                    services: "プラットフォームサービス",
+                    culturalEvents: "文化イベント",
+                    about: "会社概要",
+                    intro: "プラットフォーム紹介",
+                    team: "チームメンバー",
+                    partners: "パートナー",
+                    contact: "お問い合わせ",
+                    careers: "加入する",
+                    help: "ヘルプセンター",
+                    guide: "初心者ガイド",
+                    pointRules: "ポイントルール",
+                    copyright: "著作権について",
+                    faq: "よくある質問",
+                    agreement: "ユーザー契約",
+                    copyrightNotice: "© 2023 万翔中国. 全著作権所有.",
+                    privacy: "プライバシーポリシー",
+                    terms: "ユーザー契約",
+                    copyrightStatement: "著作権表示"
+                }
+            },
+            fr: {
+                brand: "Wanxiang Chine",
+                language: "Langue :",
+                lang: {
+                    zh: "Chinois simplifié",
+                    en: "Anglais",
+                    ja: "Japonais",
+                    fr: "Français",
+                    es: "Espagnol"
+                },
+                nav: {
+                    library: "Bibliothèque de ressources",
+                    aiTools: "Outils IA",
+                    ecosystem: "Écosystème",
+                    community: "Communauté de créateurs",
+                    register: "Inscription/Connexion"
+                },
+                hero: {
+                    title1: "Raconter bien les histoires chinoises",
+                    title2: "Valorisation par l'IA, diffusion mondiale",
+                    desc: "Wanxiang Chine est une bibliothèque de contenus collaborative et un moteur de contenu piloté par l'IA, offrant aux créateurs des matériaux diversifiés et des outils intelligents pour aider les histoires chinoises à atteindre le monde entier.",
+                    explore: "Explorer la bibliothèque",
+                    experience: "Découvrir les outils IA",
+                    imageDesc: "Version moderne générée par IA de 'Le Festival de Qingming sur la rivière'"
+                },
+                stats: {
+                    resources: "Ressources",
+                    creators: "Créateurs",
+                    languages: "Langues prises en charge"
+                },
+                features: {
+                    title: "Fonctionnalités principales de la plateforme",
+                    desc: "Des matériaux diversifiés à la valorisation par l'IA, de la création de contenu à la diffusion mondiale, une solution tout-en-un",
+                    library: {
+                        title: "Bibliothèque de ressources diversifiée",
+                        desc: "Fournit des images haute définition, des GIFs, des vidéos, de la musique de fond et d'autres matériaux riches, avec des textes narratifs structurés et des descriptions multilingues.",
+                        link: "Parcourir les ressources"
+                    },
+                    aiTools: {
+                        title: "Outils intelligents IA",
+                        desc: "Modèle large DeepSeek intégré, offrant des fonctions de génération intelligente, de traduction, de réécriture, etc., pour réduire le seuil de création de contenu.",
+                        link: "Essayer les outils"
+                    },
+                    ecosystem: {
+                        title: "Écosystème collaboratif",
+                        desc: "Système de points innovant encourage la création et le partage de contenu de qualité, formant une écologie durable 'générer-partager-inciter'.",
+                        link: "Découvrir l'écosystème"
+                    }
+                },
+                library: {
+                    title: "Bibliothèque de ressources diversifiée",
+                    desc: "Riches matériaux sur la culture chinoise, présentation structurée, support multilingue, répondant à divers besoins créatifs",
+                    categories: {
+                        all: "Toutes les ressources",
+                        history: "Histoires historiques",
+                        art: "Arts traditionnels",
+                        folk: "Traditions populaires",
+                        nature: "Paysages naturels",
+                        modern: "Développement moderne",
+                        music: "Musique et effets sonores"
+                    },
+                    tags: {
+                        historic: "Architecture historique",
+                        folk: "Traditions populaires",
+                        music: "Musique et sons",
+                        modern: "Développement moderne"
+                    },
+                    items: {
+                        forbiddenCity: "Cité interdite",
+                        springFestival: "Traditions du Festival du Printemps",
+                        guzheng: "Œuvres classiques au guzheng",
+                        smartCity: "Villes intelligentes"
+                    },
+                    descs: {
+                        forbiddenCity: "Palais impérial des dynasties Ming et Qing, l'une des plus grandes structures en bois préservées au monde.",
+                        springFestival: "Images haute définition et matériaux vidéo des traditions du Festival du Printemps, notamment l'affichage de distiques, la fabrication de raviolis et le lancement de pétards.",
+                        guzheng: "Collection complète de dix pièces classiques pour guzheng, y compris 'Montagnes hautes et eaux coulantes' et 'Chant des pêcheurs au crépuscule', en qualité sans perte.",
+                        smartCity: "Images et vidéos présentant les réalisations des villes intelligentes en Chine, y compris applications 5G et IoT."
+                    },
+                    points: "{{points}} points",
+                    download: "Télécharger",
+                    upload: "Téléverser des matériaux pour gagner des points"
+                },
+                aiTools: {
+                    title: "Outils de création intelligente IA",
+                    desc: "Modèle large DeepSeek intégré pour aider à créer, traduire et diffuser des histoires chinoises",
+                    features: {
+                        qa: {
+                            title: "Assistant de questions-réponses intelligent",
+                            desc: "Basé sur le modèle large DeepSeek, il répond à diverses questions sur la culture, l'histoire et les coutumes chinoises, fournissant inspiration et soutien pour la création."
+                        },
+                        translation: {
+                            title: "Traduction multilingue",
+                            desc: "Traduit avec précision divers matériaux et contenus créés, supportant plus de 20 langues tout en préservant les caractéristiques et connotations culturelles, éliminant les barrières de communication interculturelle."
+                        },
+                        generation: {
+                            title: "Génération et réécriture de contenu",
+                            desc: "Génère du contenu nouveau basé sur des thèmes ou réécrit des matériaux existants dans différents styles pour s'adapter à diverses situations de communication et publics."
+                        },
+                        image: {
+                            title: "Génération d'images intelligente",
+                            desc: "Génère des matériaux d'image avec des caractéristiques culturelles chinoises basées sur des descriptions textuelles, supportant plusieurs styles artistiques pour répondre à diverses besoins créatifs."
+                        }
+                    },
+                    chat: {
+                        title: "Assistant IA Wanxiang",
+                        subtitle: "Basé sur le modèle large DeepSeek, répondant aux questions sur la culture chinoise",
+                        greeting: "Bonjour ! Je suis l'Assistant IA Wanxiang, développé sur la base du modèle large DeepSeek. Je peux vous fournir des informations sur la culture chinoise et vous aider à créer et diffuser des histoires chinoises. Comment puis-je vous aider aujourd'hui ?",
+                        userQuestion: "Pouvez-vous me parler de l'origine de la Fête des Bateaux-Dragons ?",
+                        answer1: "La Fête des Bateaux-Dragons est une fête traditionnelle chinoise célébrée le 5e jour du 5e mois lunaire. Elle est associée à la commémoration du poète patriote Qu Yuan. Selon la légende, après que Qu Yuan s'est noyé dans une rivière, les gens ont navigué pour le chercher et jeté des zongzi (dumplings de riz) dans l'eau pour empêcher les poissons de lui nuire. Cette coutume a graduellement évolué vers les courses de bateaux-dragons et la consommation de zongzi d'aujourd'hui.",
+                        answer2: "La Fête des Bateaux-Dragons inclut également des coutumes telles que le suspension d'armoise et d'acore, et la consommation de vin de realgar, considérées comme ayant le pouvoir de chasser les esprits malfaisants et les catastrophes. En 2009, la Fête des Bateaux-Dragons a été inscrite sur la Liste representative du Patrimoine culturel immatériel de l'humanité par l'UNESCO.",
+                        placeholder: "Veuillez entrer votre question ou demande..."
+                    }
+                },
+                ecosystem: {
+                    title: "Écosystème de partage collaboratif",
+                    desc: "Le mécanisme de points innovant stimule la vitalité de la communauté, formant un cycle vertueux d'enrichissement continu du contenu",
+                    earnPoints: "Manières de gagner des points",
+                    usePoints: "Manières d'utiliser des points",
+                    ways: {
+                        upload: {
+                            title: "Téléverser des matériaux de qualité",
+                            desc: "Téléversez des matériaux culturels chinois originaux ou autorisés. Après validation, vous pouvez gagner 5-50 points. Les matériaux de haute qualité peuvent recevoir des récompenses supplémentaires."
+                        },
+                        invite: {
+                            title: "Inviter de nouveaux membres",
+                            desc: "Invitez de nouveaux utilisateurs à s'inscrire et à compléter les tâches de débutant pour gagner 20 points par personne. Les utilisateurs invités reçoivent également 10 points en récompense."
+                        },
+                        contest: {
+                            title: "Participer à des activités de création",
+                            desc: "Participez aux concours de création et activités thématiques régulières sur la plateforme. Les œuvres excellentes peuvent recevoir 100-1000 points et des prix physiques."
+                        }
+                    },
+                    uses: {
+                        download: {
+                            title: "Télécharger des matériaux HD",
+                            desc: "Consommez des points correspondants pour télécharger des fichiers sources HD depuis la plateforme pour des projets créatifs personnels ou commerciaux. Les points varient selon la qualité des matériaux."
+                        },
+                        ai: {
+                            title: "Utiliser des fonctionnalités AI avancées",
+                            desc: "Consommez des points pour utiliser des fonctions de génération et de traitement AI avancées, telles que la génération d'images HD, la traduction et la création de textes longs, et autres services professionnels."
+                        },
+                        redeem: {
+                            title: "Échanger contre des cadeaux physiques",
+                            desc: "Les points peuvent être échangés contre des produits culturels créatifs sélectionnés, des livres culturels et autres cadeaux physiques, ou participer à des loteries pour gagner des opportunités d'expérience culturelle."
+                        }
+                    },
+                    cycle: {
+                        title: "Cycle écologique du contenu",
+                        generate: "Génération de contenu",
+                        generateDesc: "Combinaison de création originale utilisateur et génération assistée par AI pour produire du contenu et des matériaux culturels chinois de qualité",
+                        share: "Partage ouvert",
+                        shareDesc: "Matériaux et contenu partagés ouvertement sur la plateforme, équilibrant contribution et acquisition via le mécanisme de points",
+                        incentivize: "Incentiver l'innovation",
+                        incentivizeDesc: "Les contributions de qualité reçoivent des récompenses en points, stimulant plus de création et de partage, formant un cycle vertueux"
+                    }
+                },
+                community: {
+                    title: "Communauté de créateurs",
+                    desc: "Des créateurs du monde entier partagent ici leur inspiration pour diffuser ensemble les histoires chinoises",
+                    members: {
+                        zhangMing: {
+                            title: "Illustrateur | Pékin",
+                            desc: "Se consacre à combiner les styles de peinture chinoise traditionnelle avec l'illustration moderne, a téléversé 24 ensembles de matériaux originaux."
+                        },
+                        sarah: {
+                            title: "Créatrice de contenu | Londres",
+                            desc: "Étudiante internationale en Chine, dédiée à introduire la culture chinoise traditionnelle au public occidental, a publié 18 articles approfondis."
+                        },
+                        yamada: {
+                            title: "Blogueur vidéo | Tokyo",
+                            desc: "Se consacre au contenu de comparaison culturelle sino-japonaise, spécialisé dans la présentation du charme de la culture chinoise sous forme vidéo, a téléversé 32 matériaux vidéo."
+                        }
+                    },
+                    tags: {
+                        traditionalArt: "Peinture traditionnelle",
+                        illustration: "Illustration",
+                        mythology: "Histoires mythologiques",
+                        culture: "Interprétation culturelle",
+                        english: "Contenu en anglais",
+                        folk: "Traditions populaires",
+                        video: "Vidéo",
+                        comparison: "Comparaison culturelle",
+                        travel: "Voyage"
+                    },
+                    works: "Œuvres exceptionnelles de la communauté",
+                    works: {
+                        shanhaijing: {
+                            title: "Illustrations modernes de 'Le Classique des montagnes et des mers'",
+                            desc: "Illustrations de style moderne basées sur le classique chinois ancien 'Le Classique des montagnes et des mers', réinterprétant les créatures mythiques."
+                        },
+                        festivals: {
+                            title: "Guide en anglais des festivals traditionnels chinois",
+                            desc: "Introduction aux festivals traditionnels chinois pour un public international, incluant des images haute définition et explications sur le contexte culturel."
+                        },
+                        tea: {
+                            title: "Vidéo de comparaison entre la cérémonie du thé chinoise et japonaise",
+                            desc: "Analyse approfondie des similitudes et différences entre l'art du thé chinois et la cérémonie du thé japonaise, incluant des shootings sur place et des démonstrations."
+                        }
+                    },
+                    downloads: "{{count}} téléchargements",
+                    join: "Rejoindre la communauté de créateurs"
+                },
+                joinUs: {
+                    title: "Rejoignez Wanxiang Chine, racontons bien les histoires chinoises ensemble",
+                    desc: "Qu'il s'agisse d'un créateur, d'un chercheur ou d'un amateur de culture, vous pouvez trouver votre place dans Wanxiang Chine, utiliser créativité et technologie pour revitaliser les histoires chinoises et les faire rayonner dans le monde.",
+                    register: "S'inscrire maintenant",
+                    learnMore: "En savoir plus"
+                },
+                footer: {
+                    desc: "Une plateforme de communication écologique dotée d'IA pour raconter bien les histoires chinoises, faisant rayonner la culture chinoise dans le monde.",
+                    services: "Services de la plateforme",
+                    culturalEvents: "Événements culturels",
+                    about: "À propos de nous",
+                    intro: "Présentation de la plateforme",
+                    team: "Membres de l'équipe",
+                    partners: "Partenaires",
+                    contact: "Contactez-nous",
+                    careers: "Rejoignez-nous",
+                    help: "Centre d'aide",
+                    guide: "Guide pour débutants",
+                    pointRules: "Règles des points",
+                    copyright: "Avis de droit d'auteur",
+                    faq: "Questions fréquemment posées",
+                    agreement: "Contrat utilisateur",
+                    copyrightNotice: "© 2023 Wanxiang Chine. Tous droits réservés.",
+                    privacy: "Politique de confidentialité",
+                    terms: "Conditions d'utilisation",
+                    copyrightStatement: "Déclaration de droit d'auteur"
+                }
+            },
+            es: {
+                brand: "Wanxiang China",
+                language: "Idioma:",
+                lang: {
+                    zh: "Chino simplificado",
+                    en: "Inglés",
+                    ja: "Japonés",
+                    fr: "Francés",
+                    es: "Español"
+                },
+                nav: {
+                    library: "Biblioteca de recursos",
+                    aiTools: "Herramientas IA",
+                    ecosystem: "Ecosistema",
+                    community: "Comunidad de creadores",
+                    register: "Registro/Inicio de sesión"
+                },
+                hero: {
+                    title1: "Contar bien las historias chinas",
+                    title2: "Potenciación con IA, difusión global",
+                    desc: "Wanxiang China es una biblioteca de contenidos colaborativa y motor de contenido impulsado por IA, que proporciona a los creadores materiales diversos y herramientas inteligentes para ayudar a que las historias chinas lleguen al mundo.",
+                    explore: "Explorar biblioteca",
+                    experience: "Probar herramientas IA",
+                    imageDesc: "Versión moderna generada por IA de 'Paisaje a orillas del río durante el Festival de Qingming'"
+                },
+                stats: {
+                    resources: "Recursos",
+                    creators: "Creadores",
+                    languages: "Idiomas compatibles"
+                },
+                features: {
+                    title: "Características principales de la plataforma",
+                    desc: "Desde materiales diversos hasta potenciación con IA, desde creación de contenido hasta difusión global, una solución integral",
+                    library: {
+                        title: "Biblioteca de recursos diversificada",
+                        desc: "Proporciona imágenes de alta definición, GIFs, videos, música de fondo y otros materiales丰富, con textos narrativos estructurados y descripciones multilingües.",
+                        link: "Explorar recursos"
+                    },
+                    aiTools: {
+                        title: "Herramientas inteligentes de IA",
+                        desc: "Modelo grande DeepSeek integrado, que ofrece funciones de generación inteligente, traducción, reescritura, etc., para reducir la barrera de creación de contenido.",
+                        link: "Probar herramientas"
+                    },
+                    ecosystem: {
+                        title: "Ecosistema colaborativo",
+                        desc: "El innovador sistema de puntos incentiva la creación y compartición de contenido de calidad, formando una ecología sostenible de 'generar-compartir-incentivar'.",
+                        link: "Conocer el ecosistema"
+                    }
+                },
+                library: {
+                    title: "Biblioteca de recursos diversificada",
+                    desc: "Ricos materiales de cultura china, presentación estructurada, soporte multilingüe, satisfaciendo diversas necesidades creativas",
+                    categories: {
+                        all: "Todos los recursos",
+                        history: "Historias históricas",
+                        art: "Artes tradicionales",
+                        folk: "Costumbres populares",
+                        nature: "Paisajes naturales",
+                        modern: "Desarrollo moderno",
+                        music: "Música y efectos sonoros"
+                    },
+                    tags: {
+                        historic: "Arquitectura histórica",
+                        folk: "Costumbres populares",
+                        music: "Música y sonidos",
+                        modern: "Desarrollo moderno"
+                    },
+                    items: {
+                        forbiddenCity: "Ciudad Prohibida",
+                        springFestival: "Tradiciones del Festival de Primavera",
+                        guzheng: "Obras clásicas de guzheng",
+                        smartCity: "Ciudades inteligentes"
+                    },
+                    descs: {
+                        forbiddenCity: "Palacio imperial de las dinastías Ming y Qing, una de las estructuras de madera mejor conservadas del mundo.",
+                        springFestival: "Imágenes de alta definición y materiales de video de tradiciones del Festival de Primavera, incluyendo pegado de coplas, elaboración de raviolis y lanzamiento de petardos.",
+                        guzheng: "Colección completa de diez piezas clásicas para guzheng, incluyendo 'Montañas altas y aguas corrientes' y 'Canción de pescadores al atardecer', en calidad sin pérdidas.",
+                        smartCity: "Imágenes y videos que muestran los logros de las ciudades inteligentes en China, incluyendo aplicaciones 5G y IoT."
+                    },
+                    points: "{{points}} puntos",
+                    download: "Descargar",
+                    upload: "Subir materiales para ganar puntos"
+                },
+                aiTools: {
+                    title: "Herramientas de creación inteligente de IA",
+                    desc: "Modelo grande DeepSeek integrado para ayudar a crear, traducir y difundir historias chinas",
+                    features: {
+                        qa: {
+                            title: "Asistente inteligente de preguntas y respuestas",
+                            desc: "Basado en el modelo grande DeepSeek, responde a diversas preguntas sobre cultura, historia y costumbres chinas, proporcionando inspiración y soporte para la creación."
+                        },
+                        translation: {
+                            title: "Traducción multilingüe",
+                            desc: "Traduce con precisión diversos materiales y contenidos creados, admitiendo más de 20 idiomas mientras preserva las características y connotaciones culturales, eliminando barreras de comunicación intercultural."
+                        },
+                        generation: {
+                            title: "Generación y reescritura de contenido",
+                            desc: "Genera contenido nuevo basado en temas o reescribe materiales existentes en diferentes estilos para adaptarse a diversas situaciones de comunicación y audiencias."
+                        },
+                        image: {
+                            title: "Generación inteligente de imágenes",
+                            desc: "Genera materiales de imagen con características culturales chinas basadas en descripciones textuales, admitiendo múltiples estilos artísticos para satisfacer diversas necesidades creativas."
+                        }
+                    },
+                    chat: {
+                        title: "Asistente IA Wanxiang",
+                        subtitle: "Basado en el modelo grande DeepSeek, respondiendo preguntas sobre cultura china",
+                        greeting: "¡Hola! Soy el Asistente IA Wanxiang, desarrollado con base en el modelo grande DeepSeek. Puedo proporcionarte información sobre la cultura china y ayudarte a crear y difundir historias chinas. ¿En qué puedo ayudarte hoy?",
+                        userQuestion: "¿Puedes contarme sobre el origen del Festival del Barco Dragon?",
+                        answer1: "El Festival del Barco Dragon es una fiesta tradicional china celebrada el 5to día del 5to mes lunar. Está asociado a la conmemoración del poeta patriota Qu Yuan. Según la leyenda, después de que Qu Yuan se ahogó en un río, la gente remó en barcos para buscarlo y arrojó zongzi (bolas de arroz) al agua para evitar que los peces le hicieran daño. Esta costumbre evolucionó gradualmente hacia las carreras de barcos dragón y la consumición de zongzi actuales.",
+                        answer2: "El Festival del Barco Dragon también incluye costumbres como colgar artemisia y acoro, y beber vino de realgar, que se cree tienen el poder de ahuyentar malos espíritus y desastres. En 2009, el Festival del Barco Dragon fue inscrito en la Lista Representativa del Patrimonio Cultural Inmaterial de la Humanidad por la UNESCO.",
+                        placeholder: "Por favor, ingresa tu pregunta o solicitud..."
+                    }
+                },
+                ecosystem: {
+                    title: "Ecosistema de colaboración y compartir",
+                    desc: "El innovador mecanismo de puntos estimula la vitalidad de la comunidad, formando un ciclo virtuoso de enriquecimiento continuo del contenido",
+                    earnPoints: "Formas de ganar puntos",
+                    usePoints: "Formas de usar puntos",
+                    ways: {
+                        upload: {
+                            title: "Subir materiales de calidad",
+                            desc: "Sube materiales culturales chinos originales o autorizados. Después de la revisión, puedes ganar 5-50 puntos. Los materiales de alta calidad pueden recibir recompensas adicionales."
+                        },
+                        invite: {
+                            title: "Invitar a nuevos miembros",
+                            desc: "Invita a nuevos usuarios a registrarse y completar tareas para principiantes para ganar 20 puntos por persona. Los usuarios invitados también reciben 10 puntos como recompensa."
+                        },
+                        contest: {
+                            title: "Participar en actividades creativas",
+                            desc: "Participa en concursos de creación y actividades temáticas regulares en la plataforma. Las obras excelentes pueden recibir 100-1000 puntos y premios físicos."
+                        }
+                    },
+                    uses: {
+                        download: {
+                            title: "Descargar materiales HD",
+                            desc: "Consume puntos correspondientes para descargar archivos fuente HD desde la plataforma para proyectos creativos personales o comerciales. Los puntos varían según la calidad de los materiales."
+                        },
+                        ai: {
+                            title: "Usar funciones AI avanzadas",
+                            desc: "Consume puntos para usar funciones avanzadas de generación y procesamiento AI, como generación de imágenes HD, traducción y creación de textos largos, y otros servicios profesionales."
+                        },
+                        redeem: {
+                            title: "Canjear por regalos físicos",
+                            desc: "Los puntos se pueden canjear por productos culturales creativos seleccionados, libros culturales y otros regalos físicos, o participar en sorteos para ganar oportunidades de experiencia cultural."
+                        }
+                    },
+                    cycle: {
+                        title: "Ciclo ecológico del contenido",
+                        generate: "Generación de contenido",
+                        generateDesc: "Combinación de creación original de usuarios y generación asistida por AI para producir contenido y materiales culturales chinos de calidad",
+                        share: "Compartir abierto",
+                        shareDesc: "Materiales y contenido compartidos abiertamente en la plataforma, equilibrando contribución y adquisición mediante el mecanismo de puntos",
+                        incentivize: "Incentivar la innovación",
+                        incentivizeDesc: "Las contribuciones de calidad reciben recompensas en puntos, estimulando más creación y compartir, formando un ciclo virtuoso"
+                    }
+                },
+                community: {
+                    title: "Comunidad de creadores",
+                    desc: "Creadores de todo el mundo comparten aquí su inspiración para difundir conjuntamente las historias chinas",
+                    members: {
+                        zhangMing: {
+                            title: "Ilustrador | Pekín",
+                            desc: "Se dedica a combinar estilos de pintura china tradicional con ilustración moderna, ha subido 24 conjuntos de materiales originales."
+                        },
+                        sarah: {
+                            title: "Creadora de contenido | Londres",
+                            desc: "Estudiante internacional en China, dedicada a introducir la cultura china tradicional al público occidental, ha publicado 18 artículos en profundidad."
+                        },
+                        yamada: {
+                            title: "Bloguero de vídeo | Tokio",
+                            desc: "Se dedica a contenido de comparación cultural sino-japonesa, especializado en mostrar el encanto de la cultura china a través de videos, ha subido 32 materiales de vídeo."
+                        }
+                    },
+                    tags: {
+                        traditionalArt: "Pintura tradicional",
+                        illustration: "Ilustración",
+                        mythology: "Historias mitológicas",
+                        culture: "Interpretación cultural",
+                        english: "Contenido en inglés",
+                        folk: "Costumbres populares",
+                        video: "Vídeo",
+                        comparison: "Comparación cultural",
+                        travel: "Viaje"
+                    },
+                    works: "Obras destacadas de la comunidad",
+                    works: {
+                        shanhaijing: {
+                            title: "Ilustraciones modernas de 'Clásico de Montañas y Mares'",
+                            desc: "Ilustraciones de estilo moderno basadas en el clásico chino antiguo 'Clásico de Montañas y Mares', reinterpretando criaturas míticas."
+                        },
+                        festivals: {
+                            title: "Guía en inglés de fiestas tradicionales chinas",
+                            desc: "Introducción a las fiestas tradicionales chinas para un público internacional, incluyendo imágenes de alta definición y explicaciones de contexto cultural."
+                        },
+                        tea: {
+                            title: "Vídeo de comparación entre ceremonia del té chino y japonés",
+                            desc: "Análisis profundo de similitudes y diferencias entre el arte del té chino y la ceremonia del té japonés, incluyendo grabaciones en el lugar y demostraciones."
+                        }
+                    },
+                    downloads: "{{count}} descargas",
+                    join: "Unirse a la comunidad de creadores"
+                },
+                joinUs: {
+                    title: "Únete a Wanxiang China, contemos bien las historias chinas juntos",
+                    desc: "Ya seas creador, investigador o amante de la cultura, puedes encontrar tu lugar en Wanxiang China, usar creatividad y tecnología para revitalizar las historias chinas y llevarlas al mundo.",
+                    register: "Registrarse ahora",
+                    learnMore: "Saber más"
+                },
+                footer: {
+                    desc: "Una plataforma de comunicación ecológica potenciada por IA para contar bien las historias chinas, llevando la cultura china al mundo.",
+                    services: "Servicios de la plataforma",
+                    culturalEvents: "Eventos culturales",
+                    about: "Sobre nosotros",
+                    intro: "Introducción de la plataforma",
+                    team: "Miembros del equipo",
+                    partners: "Socios",
+                    contact: "Contactarnos",
+                    careers: "Únete a nosotros",
+                    help: "Centro de ayuda",
+                    guide: "Guía para principiantes",
+                    pointRules: "Reglas de puntos",
+                    copyright: "Aviso de derechos de autor",
+                    faq: "Preguntas frecuentes",
+                    agreement: "Acuerdo de usuario",
+                    copyrightNotice: "© 2023 Wanxiang China. Todos los derechos reservados.",
+                    privacy: "Política de privacidad",
+                    terms: "Términos de uso",
+                    copyrightStatement: "Declaración de derechos de autor"
+                }
+            }
+        };
+
+        // 语言切换功能
+        document.addEventListener('DOMContentLoaded', function() {
+            // 导航栏滚动效果
+            const navbar = document.getElementById('navbar');
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('py-2', 'shadow');
+                    navbar.classList.remove('py-4');
+                } else {
+                    navbar.classList.add('py-4');
+                    navbar.classList.remove('py-2', 'shadow');
+                }
+            });
+
+            // 移动端菜单切换
+            const menuToggle = document.getElementById('menu-toggle');
+            const mobileMenu = document.getElementById('mobile-menu');
+
+            menuToggle.addEventListener('click', function() {
+                if (mobileMenu.classList.contains('invisible')) {
+                    mobileMenu.classList.remove('invisible', 'opacity-0', '-translate-y-full');
+                    mobileMenu.classList.add('visible', 'opacity-100', 'translate-y-0');
+                    menuToggle.innerHTML = '<i class="fa fa-times"></i>';
+                } else {
+                    mobileMenu.classList.add('invisible', 'opacity-0', '-translate-y-full');
+                    mobileMenu.classList.remove('visible', 'opacity-100', 'translate-y-0');
+                    menuToggle.innerHTML = '<i class="fa fa-bars"></i>';
+                }
+            });
+
+            // 语言切换
+            const languageOptions = document.querySelectorAll('.language-option');
+            const mobileLanguageSelect = document.getElementById('mobile-language-select');
+            const currentLanguageElement = document.getElementById('current-language');
+
+            // 初始化语言
+            let currentLang = 'zh'; // 默认简体中文
+            updateLanguage(currentLang);
+
+            // 桌面端语言选择
+            languageOptions.forEach(option => {
+                option.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const lang = this.getAttribute('data-lang');
+                    currentLang = lang;
+                    updateLanguage(lang);
+                    updateCurrentLanguageDisplay(lang);
+                });
+            });
+
+            // 移动端语言选择
+            mobileLanguageSelect.addEventListener('change', function() {
+                const lang = this.value;
+                currentLang = lang;
+                updateLanguage(lang);
+                updateCurrentLanguageDisplay(lang);
+            });
+
+            // 更新当前语言显示
+            function updateCurrentLanguageDisplay(lang) {
+                const languageNames = {
+                    'zh': '简体中文',
+                    'en': 'English',
+                    'ja': '日本語',
+                    'fr': 'Français',
+                    'es': 'Español'
+                };
+                currentLanguageElement.textContent = languageNames[lang];
+                mobileLanguageSelect.value = lang;
+            }
+
+            // 更新页面语言
+            function updateLanguage(lang) {
+                // 更新所有带data-i18n属性的元素
+                document.querySelectorAll('[data-i18n]').forEach(element => {
+                    const key = element.getAttribute('data-i18n');
+                    const translation = getNestedTranslation(translations[lang], key);
+
+                    if (translation) {
+                        // 处理带参数的翻译
+                        if (element.hasAttribute('data-i18n-params')) {
+                            try {
+                                const params = JSON.parse(element.getAttribute('data-i18n-params'));
+                                element.textContent = replaceParams(translation, params);
+                            } catch (e) {
+                                console.error('Error parsing i18n params:', e);
+                                element.textContent = translation;
+                            }
+                        } else {
+                            element.textContent = translation;
+                        }
+                    }
+                });
+
+                // 更新占位符
+                document.querySelectorAll('[data-i18n-placeholder]').forEach(element => {
+                    const key = element.getAttribute('data-i18n-placeholder');
+                    const translation = getNestedTranslation(translations[lang], key);
+                    if (translation) {
+                        element.placeholder = translation;
+                    }
+                });
+
+                // 更新页面语言属性
+                document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+            }
+
+            // 获取嵌套的翻译值
+            function getNestedTranslation(obj, path) {
+                return path.split('.').reduce((current, key) => {
+                    return current && current[key] !== undefined ? current[key] : null;
+                }, obj);
+            }
+
+            // 替换翻译中的参数
+            function replaceParams(str, params) {
+                let result = str;
+                for (const [key, value] of Object.entries(params)) {
+                    result = result.replace(`{{${key}}}`, value);
+                }
+                return result;
+            }
+
+            // AI聊天功能模拟
+            const sendButton = document.getElementById('send-message');
+            const userInput = document.getElementById('user-input');
+            const chatMessages = document.getElementById('chat-messages');
+
+            sendButton.addEventListener('click', sendMessage);
+            userInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+
+            function sendMessage() {
+                const message = userInput.value.trim();
+                if (!message) return;
+
+                // 添加用户消息
+                const userMessageHtml = `
+                    <div class="flex justify-end">
+                        <div class="bg-primary text-white rounded-lg rounded-tr-none px-4 py-3 shadow-sm max-w-[80%]">
+                            <p>${message}</p>
+                        </div>
+                        <div class="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center text-gray-600 flex-shrink-0 ml-3">
+                            <i class="fa fa-user"></i>
+                        </div>
+                    </div>
+                `;
+                chatMessages.insertAdjacentHTML('beforeend', userMessageHtml);
+
+                // 清空输入框
+                userInput.value = '';
+                // 滚动到底部
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+
+                // 模拟AI回复
+                setTimeout(() => {
+                    const replies = {
+                        'zh': '感谢您的提问！我正在处理您的请求，稍候将为您提供详细解答。如果您有其他关于中国文化的问题，也可以随时问我。',
+                        'en': 'Thank you for your question! I am processing your request and will provide a detailed answer shortly. If you have other questions about Chinese culture, feel free to ask me.',
+                        'ja': 'ご質問ありがとうございます！リクエストを処理していますので、まもなく詳細な回答を提供させていただきます。中国文化に関する他の質問があれば、いつでもお気軽にお問い合わせください。',
+                        'fr': 'Merci pour votre question ! Je traite votre demande et vous fournirai une réponse détaillée sous peu. Si vous avez d\'autres questions sur la culture chinoise, n\'hésitez pas à me demander.',
+                        'es': '¡Gracias por tu pregunta! Estoy procesando tu solicitud y proporcionaré una respuesta detallada en breve. Si tienes otras preguntas sobre la cultura china, no dudes en preguntarme.'
+                    };
+
+                    const aiReplyHtml = `
+                        <div class="flex">
+                            <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white flex-shrink-0 mr-3">
+                                <i class="fa fa-robot"></i>
+                            </div>
+                            <div class="bg-white rounded-lg rounded-tl-none px-4 py-3 shadow-sm max-w-[80%]">
+                                <p class="text-gray-800">${replies[currentLang]}</p>
+                            </div>
+                        </div>
+                    `;
+                    chatMessages.insertAdjacentHTML('beforeend', aiReplyHtml);
+                    // 滚动到底部
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }, 1000);
+            }
+
+            // 平滑滚动
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+
+                    // 如果移动菜单是打开的，则关闭它
+                    if (!mobileMenu.classList.contains('invisible')) {
+                        mobileMenu.classList.add('invisible', 'opacity-0', '-translate-y-full');
+                        mobileMenu.classList.remove('visible', 'opacity-100', 'translate-y-0');
+                        menuToggle.innerHTML = '<i class="fa fa-bars"></i>';
+                    }
+
+                    const targetId = this.getAttribute('href');
+                    if (targetId === '#') return;
+
+                    const targetElement = document.querySelector(targetId);
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
